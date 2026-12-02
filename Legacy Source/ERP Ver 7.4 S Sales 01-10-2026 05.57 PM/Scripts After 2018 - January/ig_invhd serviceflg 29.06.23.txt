@@ -1,0 +1,2 @@
+
+alter table ig_winvhd add IsServiceInvoice char(1)

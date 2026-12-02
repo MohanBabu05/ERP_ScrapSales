@@ -1,0 +1,19 @@
+ALTER TABLE ig_wrecDT alter column qty numeric(15,3) 
+
+Go
+
+Alter table IG_WPARAM add tax_add_tcs_flg varchar(1)
+
+Go
+
+alter table scrprecpt add scrtyp varchar(10)
+
+Go
+
+alter table stkscrp add scrdesc varchar(50)
+
+Go
+
+alter table pp_divmas add Div_Prefix varchar(10) not null default ''
+
+Go

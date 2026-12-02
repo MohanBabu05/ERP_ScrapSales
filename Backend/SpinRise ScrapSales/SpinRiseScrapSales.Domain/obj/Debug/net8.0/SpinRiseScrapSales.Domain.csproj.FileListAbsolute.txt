@@ -1,0 +1,29 @@
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\bin\Debug\net8.0\SpinRiseScrapSales.Domain.deps.json
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\bin\Debug\net8.0\SpinRiseScrapSales.Domain.dll
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\bin\Debug\net8.0\SpinRiseScrapSales.Domain.pdb
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\SpinRiseScrapSales.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\SpinRiseScrapSales.Domain.AssemblyInfoInputs.cache
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\SpinRiseScrapSales.Domain.AssemblyInfo.cs
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\SpinRiseScrapSales.Domain.csproj.CoreCompileInputs.cache
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\SpinRiseScrapSales.Domain.dll
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\refint\SpinRiseScrapSales.Domain.dll
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\SpinRiseScrapSales.Domain.pdb
+D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\SpinRiseScrapSales.Domain\obj\Debug\net8.0\ref\SpinRiseScrapSales.Domain.dll
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\apibuild\SpinRiseScrapSales.Domain.deps.json
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\apibuild\SpinRiseScrapSales.Domain.dll
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\apibuild\SpinRiseScrapSales.Domain.pdb
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\cust\apibuild\SpinRiseScrapSales.Domain.deps.json
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\cust\apibuild\SpinRiseScrapSales.Domain.dll
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\cust\apibuild\SpinRiseScrapSales.Domain.pdb
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\qh\finalbuild\SpinRiseScrapSales.Domain.deps.json
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\qh\finalbuild\SpinRiseScrapSales.Domain.dll
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\qh\finalbuild\SpinRiseScrapSales.Domain.pdb
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\qh\apibuild2\SpinRiseScrapSales.Domain.deps.json
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\qh\apibuild2\SpinRiseScrapSales.Domain.dll
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\qh\apibuild2\SpinRiseScrapSales.Domain.pdb
+C:\Users\Mohanbabu VN\AppData\Local\Temp\scrapbuild\SpinRiseScrapSales.Domain.deps.json
+C:\Users\Mohanbabu VN\AppData\Local\Temp\scrapbuild\SpinRiseScrapSales.Domain.dll
+C:\Users\Mohanbabu VN\AppData\Local\Temp\scrapbuild\SpinRiseScrapSales.Domain.pdb
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\tx\apibuild\SpinRiseScrapSales.Domain.deps.json
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\tx\apibuild\SpinRiseScrapSales.Domain.dll
+C:\Users\Mohanbabu VN\AppData\Local\Temp\claude\b732042f08f02144\7263d193-a6ca-482f-a4e8-3de514af0055\scratchpad\tx\apibuild\SpinRiseScrapSales.Domain.pdb

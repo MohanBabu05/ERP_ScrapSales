@@ -1,0 +1,137 @@
+/* Scrap Sales Setup screens — Spinrise Purchase Order Setup layout (features/setup/*Page.tsx),
+   values read from the running Spinrise Setup > Category / Tax screens, 27-Nov-2026. */
+
+.ssp-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ssp-toolbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e2e2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.spr-tb-btn:not(:disabled):hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.spr-tb-btn:not(:disabled):active {
+  filter: brightness(0.94);
+  transform: translateY(0);
+}
+
+.ssp-search-row {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e2e2;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ssp-table-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f3;
+}
+
+.ssp-table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.ssp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ssp-th-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ssp-sort {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 0;
+  font-size: 8px;
+  color: rgba(241, 245, 249, 0.38);
+}
+
+.ssp-sort .on {
+  color: #ffffff;
+}
+
+.ssp-row td {
+  font-size: 13px;
+  color: #1a1a1a;
+}
+
+.ssp-row:hover td {
+  background: #ebf3ff;
+}
+
+.ssp-loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.ssp-pagination {
+  padding: 10px 16px;
+  border-top: 1px solid #e2e2e2;
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  background: #f5f5f3;
+}
+
+/* Popup section heading (Invoice Type "Invoice Specifications" / "FA Related Details", …) —
+   the PRDocBand navy, as Spinrise's grouped Setup popups. */
+.ssp-section {
+  color: #1F4170;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #d6deeb;
+  padding: 4px 0 4px;
+  margin: 4px 0 10px;
+}
+
+/* Popup tabs (sectionsAsTabs — Invoice Type): PRDocBand navy for the active tab, tight top gap. */
+.ssp-tabs .ant-tabs-nav {
+  margin-bottom: 12px;
+}
+
+.ssp-tabs .ant-tabs-tab {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.ssp-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #1F4170;
+}
+
+.ssp-tabs .ant-tabs-ink-bar {
+  background: #1F4170;
+}

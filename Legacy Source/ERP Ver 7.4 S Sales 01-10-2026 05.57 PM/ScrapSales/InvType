@@ -1,0 +1,2603 @@
+VERSION 5.00
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{BDC217C8-ED16-11CD-956C-0000C04E4C0A}#1.1#0"; "TABCTL32.OCX"
+Object = "{93E07915-5FBB-11D5-87AB-00C0A8562C82}#1.0#0"; "KSLDESC.OCX"
+Begin VB.Form InvType 
+   Caption         =   "Commercial Invoice Type"
+   ClientHeight    =   3195
+   ClientLeft      =   60
+   ClientTop       =   345
+   ClientWidth     =   4680
+   LinkTopic       =   "Form1"
+   LockControls    =   -1  'True
+   MDIChild        =   -1  'True
+   ScaleHeight     =   6795
+   ScaleWidth      =   9480
+   WindowState     =   2  'Maximized
+   Begin VB.Frame Buttonframe 
+      Height          =   705
+      Left            =   -45
+      TabIndex        =   0
+      Top             =   -90
+      Width           =   11850
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":0000
+         Height          =   550
+         Index           =   8
+         Left            =   3720
+         Picture         =   "InvType.frx":044A
+         Style           =   1  'Graphical
+         TabIndex        =   11
+         ToolTipText     =   "Last Record"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":07AC
+         Height          =   550
+         Index           =   10
+         Left            =   4770
+         Picture         =   "InvType.frx":0AB6
+         Style           =   1  'Graphical
+         TabIndex        =   10
+         ToolTipText     =   "Cancel "
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":0E32
+         Height          =   550
+         Index           =   9
+         Left            =   4245
+         Picture         =   "InvType.frx":113C
+         Style           =   1  'Graphical
+         TabIndex        =   9
+         ToolTipText     =   "Save"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":14DE
+         Height          =   550
+         Index           =   11
+         Left            =   5295
+         Picture         =   "InvType.frx":1928
+         Style           =   1  'Graphical
+         TabIndex        =   8
+         ToolTipText     =   "Exit"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":1CBD
+         Height          =   550
+         Index           =   7
+         Left            =   3195
+         Picture         =   "InvType.frx":2107
+         Style           =   1  'Graphical
+         TabIndex        =   7
+         ToolTipText     =   "Previous Record"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         Height          =   550
+         Index           =   3
+         Left            =   1620
+         Picture         =   "InvType.frx":2457
+         Style           =   1  'Graphical
+         TabIndex        =   6
+         ToolTipText     =   "List"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":27EE
+         Height          =   550
+         Index           =   1
+         Left            =   570
+         Picture         =   "InvType.frx":2AF8
+         Style           =   1  'Graphical
+         TabIndex        =   5
+         ToolTipText     =   "Modify"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":2E72
+         BeginProperty Font 
+            Name            =   "MS Sans Serif"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         Height          =   550
+         Index           =   2
+         Left            =   1095
+         Picture         =   "InvType.frx":317C
+         Style           =   1  'Graphical
+         TabIndex        =   4
+         ToolTipText     =   "Delete"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":3518
+         Height          =   550
+         Index           =   5
+         Left            =   2145
+         Picture         =   "InvType.frx":3962
+         Style           =   1  'Graphical
+         TabIndex        =   3
+         ToolTipText     =   "First Record"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":3CC7
+         Height          =   550
+         Index           =   0
+         Left            =   45
+         Picture         =   "InvType.frx":3FD1
+         Style           =   1  'Graphical
+         TabIndex        =   2
+         ToolTipText     =   "Add"
+         Top             =   120
+         UseMaskColor    =   -1  'True
+         Width           =   520
+      End
+      Begin VB.CommandButton BUTTON 
+         DownPicture     =   "InvType.frx":4364
+         Height          =   550
+         Index           =   6
+         Left            =   2670
+         Picture         =   "InvType.frx":47AE
+         Style           =   1  'Graphical
+         TabIndex        =   1
+         ToolTipText     =   "Next Record"
+         Top             =   120
+         Width           =   520
+      End
+      Begin VB.Label desc 
+         AutoSize        =   -1  'True
+         BackStyle       =   0  'Transparent
+         Caption         =   "DESC"
+         BeginProperty Font 
+            Name            =   "Times New Roman"
+            Size            =   11.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00800000&
+         Height          =   255
+         Left            =   6195
+         TabIndex        =   13
+         Top             =   268
+         Width           =   840
+      End
+      Begin VB.Label DATLAB 
+         AutoSize        =   -1  'True
+         BackStyle       =   0  'Transparent
+         Caption         =   "DATE"
+         BeginProperty DataFormat 
+            Type            =   1
+            Format          =   "d MMMM yyyy"
+            HaveTrueFalseNull=   0
+            FirstDayOfWeek  =   0
+            FirstWeekOfYear =   0
+            LCID            =   1033
+            SubFormatType   =   3
+         EndProperty
+         BeginProperty Font 
+            Name            =   "Times New Roman"
+            Size            =   11.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00800000&
+         Height          =   255
+         Left            =   7725
+         TabIndex        =   12
+         Top             =   268
+         Width           =   630
+      End
+   End
+   Begin MSComctlLib.StatusBar stbar 
+      Align           =   2  'Align Bottom
+      Height          =   300
+      Left            =   0
+      TabIndex        =   14
+      Top             =   6495
+      Width           =   9480
+      _ExtentX        =   16722
+      _ExtentY        =   529
+      _Version        =   393216
+      BeginProperty Panels {8E3867A5-8586-11D1-B16A-00C0F0283628} 
+         NumPanels       =   4
+         BeginProperty Panel1 {8E3867AB-8586-11D1-B16A-00C0F0283628} 
+            Alignment       =   1
+            Object.Width           =   1923
+            MinWidth        =   1923
+            Text            =   "KSL"
+            TextSave        =   "KSL"
+         EndProperty
+         BeginProperty Panel2 {8E3867AB-8586-11D1-B16A-00C0F0283628} 
+            Alignment       =   1
+            Object.Width           =   11201
+            MinWidth        =   11201
+         EndProperty
+         BeginProperty Panel3 {8E3867AB-8586-11D1-B16A-00C0F0283628} 
+            Style           =   6
+            Object.Width           =   1764
+            MinWidth        =   1764
+            TextSave        =   "09/11/2001"
+         EndProperty
+         BeginProperty Panel4 {8E3867AB-8586-11D1-B16A-00C0F0283628} 
+            Style           =   5
+            Alignment       =   1
+            Object.Width           =   1764
+            MinWidth        =   1764
+            TextSave        =   "8:51 PM"
+         EndProperty
+      EndProperty
+      BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+   End
+   Begin TabDlg.SSTab SSTab1 
+      Height          =   5130
+      Left            =   825
+      TabIndex        =   15
+      Top             =   1380
+      Width           =   7920
+      _ExtentX        =   13970
+      _ExtentY        =   9049
+      _Version        =   393216
+      TabHeight       =   520
+      ShowFocusRect   =   0   'False
+      TabCaption(0)   =   "Invoice Specifications"
+      TabPicture(0)   =   "InvType.frx":4AFB
+      Tab(0).ControlEnabled=   -1  'True
+      Tab(0).Control(0)=   "Frame1(0)"
+      Tab(0).Control(0).Enabled=   0   'False
+      Tab(0).Control(1)=   "Frame2"
+      Tab(0).Control(1).Enabled=   0   'False
+      Tab(0).ControlCount=   2
+      TabCaption(1)   =   "FA Related Details"
+      TabPicture(1)   =   "InvType.frx":4B17
+      Tab(1).ControlEnabled=   0   'False
+      Tab(1).Control(0)=   "Frame4"
+      Tab(1).ControlCount=   1
+      TabCaption(2)   =   "FA Related Details Cont."
+      TabPicture(2)   =   "InvType.frx":4B33
+      Tab(2).ControlEnabled=   0   'False
+      Tab(2).Control(0)=   "Frame5"
+      Tab(2).ControlCount=   1
+      Begin VB.Frame Frame5 
+         Height          =   4380
+         Left            =   -74730
+         TabIndex        =   113
+         Top             =   480
+         Width           =   7350
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   65
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   137
+            Top             =   3675
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   64
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   136
+            Top             =   3645
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   63
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   135
+            Top             =   3150
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   62
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   134
+            Top             =   3135
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   61
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   133
+            Top             =   2700
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   60
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   132
+            Top             =   2685
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   59
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   131
+            Top             =   2235
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   58
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   130
+            Top             =   2220
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   57
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   129
+            Top             =   1740
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   56
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   128
+            Top             =   1725
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   55
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   127
+            Top             =   1290
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   54
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   126
+            Top             =   1275
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   53
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   125
+            Top             =   870
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   52
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   124
+            Top             =   870
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   51
+            Left            =   2190
+            MaxLength       =   35
+            TabIndex        =   123
+            Top             =   465
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            Height          =   330
+            Index           =   50
+            Left            =   990
+            MaxLength       =   6
+            TabIndex        =   122
+            Top             =   450
+            Width           =   1095
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Round Off"
+            Height          =   195
+            Index           =   36
+            Left            =   165
+            TabIndex        =   121
+            Top             =   3720
+            Width           =   735
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "TAX"
+            Height          =   195
+            Index           =   35
+            Left            =   165
+            TabIndex        =   120
+            Top             =   3285
+            Width           =   525
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "LSC A/C"
+            Height          =   600
+            Index           =   34
+            Left            =   165
+            TabIndex        =   119
+            Top             =   2760
+            Width           =   735
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "INS A/C"
+            Height          =   195
+            Index           =   33
+            Left            =   165
+            TabIndex        =   118
+            Top             =   2280
+            Width           =   735
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "CST A/C"
+            Height          =   195
+            Index           =   32
+            Left            =   165
+            TabIndex        =   117
+            Top             =   1815
+            Width           =   735
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Chess A/C IS"
+            Height          =   195
+            Index           =   31
+            Left            =   165
+            TabIndex        =   116
+            Top             =   1380
+            Width           =   765
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Chess A/C L"
+            Height          =   195
+            Index           =   20
+            Left            =   165
+            TabIndex        =   115
+            Top             =   930
+            Width           =   780
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Freight A/c"
+            Height          =   195
+            Index           =   19
+            Left            =   165
+            TabIndex        =   114
+            Top             =   525
+            Width           =   795
+         End
+      End
+      Begin VB.Frame Frame3 
+         Height          =   4425
+         Index           =   0
+         Left            =   -74775
+         TabIndex        =   65
+         Top             =   360
+         Width           =   7470
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   29
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   89
+            Text            =   " "
+            Top             =   270
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "TAX_AC "
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   28
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   88
+            Top             =   270
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   8
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   79
+            Text            =   " "
+            Top             =   777
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   9
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   78
+            Top             =   777
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   10
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   77
+            Text            =   " "
+            Top             =   1284
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CST_AC"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   11
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   76
+            Top             =   1284
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   12
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   75
+            Text            =   " "
+            Top             =   1791
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   " Cess_ac_l"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   13
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   74
+            Top             =   1791
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   14
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   73
+            Text            =   " "
+            Top             =   2805
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "Freight_ac"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   15
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   72
+            Top             =   2805
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   16
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   71
+            Text            =   " "
+            Top             =   2298
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "Cess_Ac_IS"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   17
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   70
+            Top             =   2298
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   18
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   69
+            Text            =   " "
+            Top             =   3312
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "Ins_ac"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   19
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   68
+            Top             =   3312
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   20
+            Left            =   2610
+            MaxLength       =   35
+            TabIndex        =   67
+            Text            =   " "
+            Top             =   3825
+            Width           =   4785
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "rndoff_ac"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   21
+            Left            =   1440
+            MaxLength       =   6
+            TabIndex        =   66
+            Top             =   3825
+            Width           =   1095
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Tax A/C"
+            Height          =   195
+            Index           =   22
+            Left            =   90
+            TabIndex        =   90
+            Top             =   345
+            Width           =   600
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Surcharge"
+            Height          =   195
+            Index           =   12
+            Left            =   90
+            TabIndex        =   86
+            Top             =   840
+            Width           =   735
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "CST A/C"
+            Height          =   195
+            Index           =   13
+            Left            =   90
+            TabIndex        =   85
+            Top             =   1350
+            Width           =   645
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Cess A/C Local"
+            Height          =   195
+            Index           =   14
+            Left            =   90
+            TabIndex        =   84
+            Top             =   1860
+            Width           =   1110
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Freight"
+            Height          =   195
+            Index           =   15
+            Left            =   90
+            TabIndex        =   83
+            Top             =   2880
+            Width           =   480
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Cess InterState"
+            Height          =   195
+            Index           =   16
+            Left            =   90
+            TabIndex        =   82
+            Top             =   2370
+            Width           =   1080
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Insurance"
+            Height          =   195
+            Index           =   17
+            Left            =   90
+            TabIndex        =   81
+            Top             =   3375
+            Width           =   705
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Round Off"
+            Height          =   195
+            Index           =   18
+            Left            =   90
+            TabIndex        =   80
+            Top             =   3900
+            Width           =   735
+         End
+      End
+      Begin VB.Frame Frame4 
+         Height          =   4425
+         Left            =   -74775
+         TabIndex        =   50
+         Top             =   360
+         Width           =   7470
+         Begin VB.TextBox txtfields1 
+            DataField       =   "BED_AC_IS"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   40
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   99
+            Top             =   2905
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   41
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   98
+            Text            =   " "
+            Top             =   2905
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   43
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   97
+            Text            =   " "
+            Top             =   3432
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "AED_AC_L"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   42
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   96
+            Top             =   3432
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   31
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   95
+            Text            =   " "
+            Top             =   270
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "SALE_AC_L"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   30
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   94
+            Top             =   285
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   39
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   93
+            Text            =   " "
+            Top             =   2378
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "BED_AC_L"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   38
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   92
+            Top             =   2378
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   45
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   87
+            Text            =   " "
+            Top             =   3960
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "BED_AC_IS"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   32
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   57
+            Top             =   797
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   33
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   56
+            Text            =   " "
+            Top             =   797
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CHARITY_AC_L"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   34
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   55
+            Top             =   1324
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   35
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   54
+            Text            =   " "
+            Top             =   1324
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CHARITY_AC_IS"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   36
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   53
+            Top             =   1851
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_INVTYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   37
+            Left            =   2925
+            MaxLength       =   35
+            TabIndex        =   52
+            Text            =   " "
+            Top             =   1851
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "AED_AC_IS"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   44
+            Left            =   1800
+            MaxLength       =   6
+            TabIndex        =   51
+            Top             =   3960
+            Width           =   1095
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Sales A/c Inter State"
+            Height          =   195
+            Index           =   29
+            Left            =   90
+            TabIndex        =   91
+            Top             =   870
+            Width           =   1485
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "A.E.D A/C InterState"
+            Height          =   195
+            Index           =   23
+            Left            =   135
+            TabIndex        =   64
+            Top             =   3983
+            Width           =   1485
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "A.E.D A/C Local"
+            Height          =   195
+            Index           =   24
+            Left            =   135
+            TabIndex        =   63
+            Top             =   3458
+            Width           =   1185
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "B.E. D A/C InterSate"
+            Height          =   195
+            Index           =   25
+            Left            =   90
+            TabIndex        =   62
+            Top             =   2933
+            Width           =   1485
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Charity A/C InterState"
+            Height          =   195
+            Index           =   26
+            Left            =   90
+            TabIndex        =   61
+            Top             =   1898
+            Width           =   1545
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "B.E. D A/C Local"
+            Height          =   195
+            Index           =   27
+            Left            =   90
+            TabIndex        =   60
+            Top             =   2423
+            Width           =   1230
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Charity A/C Local "
+            Height          =   195
+            Index           =   28
+            Left            =   90
+            TabIndex        =   59
+            Top             =   1373
+            Width           =   1290
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Sales A/c Local"
+            Height          =   195
+            Index           =   30
+            Left            =   135
+            TabIndex        =   58
+            Top             =   338
+            Width           =   1140
+         End
+      End
+      Begin VB.Frame Frame2 
+         Height          =   1860
+         Left            =   225
+         TabIndex        =   26
+         Top             =   3105
+         Width           =   7470
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   5
+            ItemData        =   "InvType.frx":4B4F
+            Left            =   1395
+            List            =   "InvType.frx":4B59
+            Style           =   2  'Dropdown List
+            TabIndex        =   30
+            Top             =   780
+            Width           =   1095
+         End
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   2
+            ItemData        =   "InvType.frx":4B66
+            Left            =   1395
+            List            =   "InvType.frx":4B70
+            Style           =   2  'Dropdown List
+            TabIndex        =   28
+            Top             =   270
+            Width           =   1095
+         End
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   6
+            ItemData        =   "InvType.frx":4B7D
+            Left            =   3645
+            List            =   "InvType.frx":4B87
+            Style           =   2  'Dropdown List
+            TabIndex        =   35
+            Top             =   810
+            Width           =   1095
+         End
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   3
+            ItemData        =   "InvType.frx":4B94
+            Left            =   3645
+            List            =   "InvType.frx":4B9E
+            Style           =   2  'Dropdown List
+            TabIndex        =   33
+            Top             =   315
+            Width           =   1095
+         End
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   7
+            ItemData        =   "InvType.frx":4BAB
+            Left            =   6075
+            List            =   "InvType.frx":4BB5
+            Style           =   2  'Dropdown List
+            TabIndex        =   38
+            Top             =   765
+            Width           =   1095
+         End
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   4
+            ItemData        =   "InvType.frx":4BC2
+            Left            =   6120
+            List            =   "InvType.frx":4BCC
+            Style           =   2  'Dropdown List
+            TabIndex        =   39
+            Top             =   270
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   26
+            Left            =   2610
+            MaxLength       =   25
+            TabIndex        =   48
+            Text            =   " "
+            Top             =   1327
+            Width           =   4470
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "TC_CODE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   27
+            Left            =   1620
+            MaxLength       =   6
+            TabIndex        =   47
+            Text            =   " "
+            Top             =   1320
+            Width           =   960
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "DUTY"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   25
+            Left            =   3645
+            MaxLength       =   6
+            TabIndex        =   103
+            Top             =   315
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "FA_TRANSFER"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   24
+            Left            =   1395
+            MaxLength       =   6
+            TabIndex        =   102
+            Text            =   " "
+            Top             =   270
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "TAX"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   47
+            Left            =   1395
+            MaxLength       =   6
+            TabIndex        =   105
+            Text            =   " "
+            Top             =   810
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CESS"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   46
+            Left            =   6120
+            MaxLength       =   6
+            TabIndex        =   104
+            Text            =   " "
+            Top             =   270
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "INS_AC"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   49
+            Left            =   6075
+            MaxLength       =   6
+            TabIndex        =   107
+            Text            =   " "
+            Top             =   765
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CHARITY"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   48
+            Left            =   3645
+            MaxLength       =   6
+            TabIndex        =   106
+            Text            =   " "
+            Top             =   810
+            Width           =   645
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Transaction Code"
+            Height          =   195
+            Index           =   21
+            Left            =   180
+            TabIndex        =   49
+            Top             =   1395
+            Width           =   1260
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "RG1 Update"
+            Height          =   195
+            Index           =   10
+            Left            =   5040
+            TabIndex        =   36
+            Top             =   840
+            Width           =   900
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Charity"
+            Height          =   195
+            Index           =   9
+            Left            =   2745
+            TabIndex        =   34
+            Top             =   840
+            Width           =   480
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Duty"
+            Height          =   195
+            Index           =   8
+            Left            =   2745
+            TabIndex        =   32
+            Top             =   330
+            Width           =   330
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Cess"
+            Height          =   195
+            Index           =   6
+            Left            =   5040
+            TabIndex        =   31
+            Top             =   330
+            Width           =   345
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Tax"
+            Height          =   195
+            Index           =   5
+            Left            =   180
+            TabIndex        =   29
+            Top             =   840
+            Width           =   270
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "FA Transfer"
+            Height          =   195
+            Index           =   4
+            Left            =   180
+            TabIndex        =   27
+            Top             =   330
+            Width           =   825
+         End
+      End
+      Begin VB.Frame Frame1 
+         Height          =   2715
+         Index           =   0
+         Left            =   225
+         TabIndex        =   16
+         Top             =   405
+         Width           =   7470
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   0
+            ItemData        =   "InvType.frx":4BD9
+            Left            =   1620
+            List            =   "InvType.frx":4BEC
+            Style           =   2  'Dropdown List
+            TabIndex        =   40
+            Top             =   2205
+            Width           =   1275
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "INV_TYPE"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   0
+            Left            =   1620
+            MaxLength       =   2
+            TabIndex        =   44
+            Top             =   225
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "Cex_ref_cy"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   2
+            Left            =   1620
+            MaxLength       =   2
+            TabIndex        =   43
+            Top             =   735
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "CEX_ref_csy"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   4
+            Left            =   1620
+            MaxLength       =   2
+            TabIndex        =   42
+            Top             =   1237
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "cex_ref_ncsy"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   6
+            Left            =   1620
+            MaxLength       =   2
+            TabIndex        =   41
+            Top             =   1755
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   7
+            Left            =   2430
+            MaxLength       =   25
+            TabIndex        =   25
+            Text            =   " "
+            Top             =   1743
+            Width           =   4740
+         End
+         Begin VB.TextBox txtfields1 
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   5
+            Left            =   2430
+            MaxLength       =   25
+            TabIndex        =   23
+            Text            =   " "
+            Top             =   1237
+            Width           =   4740
+         End
+         Begin VB.TextBox txtfields1 
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   3
+            Left            =   2430
+            MaxLength       =   25
+            TabIndex        =   21
+            Text            =   " "
+            Top             =   731
+            Width           =   4740
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "Description"
+            ForeColor       =   &H00000000&
+            Height          =   330
+            Index           =   1
+            Left            =   2430
+            MaxLength       =   25
+            TabIndex        =   19
+            Text            =   " "
+            Top             =   225
+            Width           =   4740
+         End
+         Begin VB.ComboBox Combo1 
+            Height          =   315
+            Index           =   1
+            ItemData        =   "InvType.frx":4C29
+            Left            =   6120
+            List            =   "InvType.frx":4C33
+            Style           =   2  'Dropdown List
+            TabIndex        =   45
+            Top             =   2250
+            Width           =   1095
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "INV_CAT"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   22
+            Left            =   1620
+            MaxLength       =   2
+            TabIndex        =   100
+            Top             =   2205
+            Width           =   645
+         End
+         Begin VB.TextBox txtfields1 
+            DataField       =   "FINAL_INVOICE"
+            ForeColor       =   &H00000000&
+            Height          =   285
+            Index           =   23
+            Left            =   6120
+            MaxLength       =   2
+            TabIndex        =   101
+            Top             =   2250
+            Width           =   645
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Final Invoice"
+            Height          =   195
+            Index           =   7
+            Left            =   4905
+            TabIndex        =   46
+            Top             =   2310
+            Width           =   900
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "Invoice Category"
+            Height          =   195
+            Index           =   11
+            Left            =   45
+            TabIndex        =   37
+            Top             =   2310
+            Width           =   1200
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "NCSY -Invoice Ref"
+            Height          =   195
+            Index           =   3
+            Left            =   45
+            TabIndex        =   24
+            Top             =   1811
+            Width           =   1350
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "CSY -Invoice Ref"
+            Height          =   195
+            Index           =   2
+            Left            =   45
+            TabIndex        =   22
+            Top             =   1305
+            Width           =   1230
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   "CY-Invoice Ref"
+            Height          =   195
+            Index           =   1
+            Left            =   45
+            TabIndex        =   20
+            Top             =   799
+            Width           =   1080
+         End
+         Begin VB.Label Label1 
+            AutoSize        =   -1  'True
+            Caption         =   " Invoice Type"
+            Height          =   195
+            Index           =   0
+            Left            =   45
+            TabIndex        =   17
+            Top             =   293
+            Width           =   975
+         End
+      End
+   End
+   Begin VB.Frame Frame3 
+      Height          =   4710
+      Index           =   1
+      Left            =   675
+      TabIndex        =   108
+      Top             =   1305
+      Visible         =   0   'False
+      Width           =   7800
+      Begin VB.CommandButton lovcancel 
+         Caption         =   "&Cancel"
+         DownPicture     =   "InvType.frx":4C40
+         Height          =   660
+         Left            =   4050
+         Picture         =   "InvType.frx":5022
+         Style           =   1  'Graphical
+         TabIndex        =   110
+         Top             =   3915
+         Width           =   1185
+      End
+      Begin VB.CommandButton lovok 
+         Caption         =   "&OK"
+         Default         =   -1  'True
+         DownPicture     =   "InvType.frx":53F5
+         Height          =   660
+         Left            =   2385
+         Picture         =   "InvType.frx":57DB
+         Style           =   1  'Graphical
+         TabIndex        =   109
+         Top             =   3915
+         Width           =   1185
+      End
+      Begin KSLDESCOCX.Ksldesc Ksldesc1 
+         Height          =   3285
+         Left            =   375
+         TabIndex        =   111
+         Top             =   570
+         Width           =   7215
+         _ExtentX        =   12726
+         _ExtentY        =   5794
+         ForeColor       =   -2147483635
+      End
+      Begin VB.Label listlb 
+         Alignment       =   2  'Center
+         Appearance      =   0  'Flat
+         BackColor       =   &H80000002&
+         BorderStyle     =   1  'Fixed Single
+         Caption         =   "Caption"
+         BeginProperty Font 
+            Name            =   "MS Sans Serif"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H80000005&
+         Height          =   315
+         Left            =   45
+         TabIndex        =   112
+         Top             =   120
+         Width           =   7725
+      End
+   End
+   Begin VB.Label heading 
+      AutoSize        =   -1  'True
+      BackStyle       =   0  'Transparent
+      Caption         =   "Commercial Invoice Types"
+      BeginProperty Font 
+         Name            =   "Times New Roman"
+         Size            =   15.75
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00800000&
+      Height          =   360
+      Left            =   630
+      TabIndex        =   18
+      Top             =   675
+      Width           =   3540
+   End
+End
+Attribute VB_Name = "InvType"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+Option Explicit
+Dim WithEvents ADOPRIMARYRS As Recordset
+Attribute ADOPRIMARYRS.VB_VarHelpID = -1
+Dim WithEvents shiftRS As Recordset
+Attribute shiftRS.VB_VarHelpID = -1
+Dim DB As Connection
+Dim opt As String
+Dim rs As New Recordset
+Dim rs1 As New Recordset
+Dim rs3 As New Recordset
+Dim rs2 As New Recordset
+Dim rsCommand1 As New Recordset
+Dim rep As Report.ReportView
+Dim a As Integer
+Dim i As Integer
+
+
+Private Sub BUTTON_Click(Index As Integer)
+    
+  Select Case Index
+  Case 0
+         ' Addition
+             
+             opt = "add"
+             desc.Caption = "Addition"
+             stbar.Panels(2).Text = "Addition"
+             DB.BeginTrans
+             Set ADOPRIMARYRS = New Recordset
+             ADOPRIMARYRS.Open "select DIVCODE,INV_TYPE,DESCRIPTION,CEX_REF_CY,CEX_REF_CSY,CEX_REF_NCSY,FA_TRANSFER,DUTY,TAX,CHARITY,CESS,FINAL_INVOICE,INV_CAT,TC_CODE,SALE_AC_L,SALE_AC_IS,TAX_AC,LSC_AC,CST_AC,BED_AC_L,BED_AC_IS,AED_AC_L,AED_AC_IS,CHARITY_AC_L,CHARITY_AC_IS,CESS_AC_L,CESS_AC_IS,FREIGHT_AC,INS_AC,RNDOFF_AC from ig_invtype where 1=2", DB, adOpenStatic, adLockOptimistic
+                Call ENABLCONTLS
+                Call BINDCONTLS
+                ADOPRIMARYRS.AddNew
+                Call adddelmod(BUTTON)
+                Screen.MousePointer = 0
+                txtfields1(3).Text = ""
+                txtfields1(1).Text = ""
+                Dim n As Integer
+                For n = 0 To 7
+                    Combo1(n).Visible = True
+                Next
+ Case 1
+'            ' Modification
+'              If Record_Exists("IG_CDNFACTOR where divcode ='" & divcode & "'") = False Then Exit Sub
+'
+'                Opt = "mod"
+'
+'              Dim don As New Recordset
+'              Set don = New Recordset
+'              don.Open "select Count(*) from IG_PARAM where FA_LINK ='Y'"
+'              If don(0) <> 0 Then
+'                Ksldesc1.Visible = True
+'              Else
+'                Ksldesc1.Visible = False
+'                txtFields1(2).Locked = True
+'              End If
+'
+'              desc.Caption = "Modification"
+'              stbar.Panels(2).Text = "Modification"
+'              Screen.MousePointer = 11
+'              SSTab1.Visible = False
+'
+'              DB.BeginTrans
+'
+'              Frame3.ZOrder
+'              Frame3.Visible = True
+'              Buttonframe.Enabled = False
+'              listlb.Caption = "CDDN FACTOR"
+'              Ksldesc1.conn = connectstring
+'              Ksldesc1.Table = "IG_CDNFACTOR"
+'              Ksldesc1.listfield1 = "FACTOR_CODE"
+'              Ksldesc1.listfield2 = "DESCRIPTION"
+'              Ksldesc1.SetFocus
+'
+'              stbar.Panels(2).Text = "Select Factor Code  from the List"
+'
+'        Call adddelmod(BUTTON)
+'            'Frame1.Enabled = True
+'        Call ENABLCONTLS
+'
+'             Screen.MousePointer = 0
+'
+'
+'
+' Case 2
+'             'Deletion
+'              If Record_Exists("IG_CDNFACTOR where divcode ='" & divcode & "'") = False Then Exit Sub
+'
+'              Opt = "del"
+'              desc.Caption = "Deletion"
+'              Screen.MousePointer = 11
+'              SSTab1.Visible = False
+'
+'              Frame3.ZOrder
+'              Frame3.Visible = True
+'              Buttonframe.Enabled = False
+'              listlb.Caption = "Country Code Listing"
+'              Ksldesc1.conn = connectstring
+'              Ksldesc1.Table = " IG_CDNFACTOR"
+'              Ksldesc1.listfield1 = "FACTOR_CODE"
+'              Ksldesc1.listfield2 = "DESCRIPTION"
+'              Ksldesc1.SetFocus
+'
+'              stbar.Panels(2).Text = "Select Factor Code  from the List"
+'
+'              DB.BeginTrans
+'         Call adddelmod(BUTTON)
+'              BUTTON(9).Enabled = False
+'              Screen.MousePointer = 0
+'
+'
+'
+''ErrLabel:         MsgBox "The Error is :" & Err.Description
+'
+' Case 3
+'
+'
+'        Set rep = New Report.ReportView
+'    a = FreeFile
+'    Open "c:\CDDNFACTOR.txt" For Output As #a
+'          Print #a,
+'          Print #a, Space(10) + Space(Round((90 - 2 * Len(divname)) / 2)) + Chr(14) + divname + Space(Round((100 - 2 * Len(divname)) / 2))
+'          Print #a, Space(90)
+'          Print #a,
+'          Set rs = New Recordset
+'          rs.Open "select FACTOR_TYPE,FACTOR_CODE,DESCRIPTION,GL_CODE  from IG_CDNFACTOR", DB, adOpenStatic, adLockOptimistic
+'          If rs.BOF Then
+'          MsgBox "No records found for this month", vbInformation, head
+'          Close #a
+'          Exit Sub
+'          End If
+'          Print #a, String(90, "-")
+'          Print #a, Space(10) + "DIVCODE FACTOR TYPE FACTOR CODE DESCRIPTION               GL CODE "
+'          Print #a, String(90, "-")
+'          For i = 1 To rs.RecordCount
+'          Print #a, Space(10) + Padr(rs(0), 8, " ") & Padr(rs(1), 14, " ") & Padr(rs(2), 6, " ")
+'          rs.MoveNext
+'          Next
+'          Close #a
+'          Open "c:\CDDNFACTOR.bat" For Output As #a
+'      Print #a, "cd\"
+'      Print #a, "c:"
+'      Print #a, "cd\"
+'      Print #a, "CDDNFACTOR.txt > prn"
+'    Close #a
+'    rep.txtfile = "c:\CDDNFACTOR.txt"
+'    rep.Batfile = "c:\CDDNFACTOR.bat"
+'
+'
+'
+        
+        
+Case 5
+
+      ' First
+           desc.Caption = "Query"
+           On Error GoTo GoFirstError
+           ADOPRIMARYRS.MoveFirst
+           stbar.Panels(2).Text = "First record"
+        Call FIR(BUTTON)
+   Exit Sub
+
+GoFirstError:
+        If err = 3021 Then
+            MsgBox " No Records Found", vbInformation, head
+        End If
+
+ Case 6
+  
+        'next
+            desc.Caption = "Query"
+            On Error GoTo GoNextError
+        
+        If Not ADOPRIMARYRS.EOF Then
+            ADOPRIMARYRS.MoveNext
+            stbar.Panels(2).Text = "Record No :" & ADOPRIMARYRS.AbsolutePosition & "   of  " & ADOPRIMARYRS.RecordCount
+            
+            BUTTON(5).Enabled = True
+            BUTTON(7).Enabled = True
+            BUTTON(6).Enabled = True
+            BUTTON(8).Enabled = True
+           
+        End If
+        
+        If ADOPRIMARYRS.EOF And ADOPRIMARYRS.RecordCount > 0 Then
+            Beep
+            BUTTON(6).Enabled = False
+            BUTTON(8).Enabled = False
+            BUTTON(5).Enabled = True
+            BUTTON(7).Enabled = True
+           
+            ADOPRIMARYRS.MoveLast
+            stbar.Panels(2).Text = "Last record"
+           
+           
+        End If
+
+        Exit Sub
+
+GoNextError:
+
+        If err = 3021 Then
+            MsgBox " No Records Found", vbInformation, head
+        End If
+
+    Case 7
+        'previous
+            desc.Caption = "Query"
+        
+         On Error GoTo GoPrevError
+        
+        If Not ADOPRIMARYRS.BOF Then
+    
+               ADOPRIMARYRS.MovePrevious
+               stbar.Panels(2).Text = "Record No :" & ADOPRIMARYRS.AbsolutePosition & "   of  " & ADOPRIMARYRS.RecordCount
+               
+               BUTTON(5).Enabled = True
+               BUTTON(7).Enabled = True
+               BUTTON(6).Enabled = True
+               BUTTON(8).Enabled = True
+           
+        End If
+        
+        If ADOPRIMARYRS.BOF And ADOPRIMARYRS.RecordCount > 0 Then
+            Beep
+            BUTTON(5).Enabled = False
+            BUTTON(7).Enabled = False
+            BUTTON(6).Enabled = True
+            BUTTON(8).Enabled = True
+            
+            ADOPRIMARYRS.MoveFirst
+            stbar.Panels(2).Text = "First Record"
+            
+        End If
+        
+        Exit Sub
+    
+GoPrevError:
+
+        If err = 3021 Then
+            MsgBox " No Records Found", vbInformation, head
+        End If
+
+  Case 8
+        
+        'last
+            desc.Caption = "Query"
+        
+        On Error GoTo GoLastError
+        
+            ADOPRIMARYRS.MoveLast
+            stbar.Panels(2).Text = "Last Record"
+            
+        Call las(BUTTON)
+        
+        Exit Sub
+
+GoLastError:
+
+        If err = 3021 Then
+           MsgBox " No Records Found", vbInformation, head
+        End If
+
+         
+  Case 9
+       'Save
+       ' On Error GoTo saveError
+            Screen.MousePointer = 11
+        
+        If opt = "add" Then
+           Screen.MousePointer = 11
+        End If
+        
+        If opt = "add" Or opt = "mod" Then
+
+            If txtfields1(0).Text = "" Then
+                MsgBox "Factor Code cannot be empty", vbInformation, head
+                stbar.Panels(2).Text = "Please enter the Factor Code"
+                txtfields1(0).SetFocus
+                Screen.MousePointer = 0
+                Exit Sub
+            
+             ElseIf txtfields1(1).Text = "" Then
+             
+                   MsgBox "Factor Description cannot be empty", vbInformation, head
+                   txtfields1(1).SetFocus
+                   Screen.MousePointer = 0
+                   Exit Sub
+            
+              
+             ' ElseIf Combo1.Text = "C - CreditNote" Then
+              
+              ADOPRIMARYRS("FACTOR_TYPE") = "C"
+                Else
+               ADOPRIMARYRS("FACTOR_TYPE") = "D"
+            End If
+              
+              ADOPRIMARYRS("DIVCODE") = divcode
+              ADOPRIMARYRS.UpdateBatch adAffectAllChapters
+              DB.CommitTrans
+              Screen.MousePointer = 0
+              stbar.Panels(2).Text = "Record Saved Successfully"
+              MsgBox " Record Saved Successfully", vbInformation, head
+        
+          Call QUERY_MODE
+        
+          Exit Sub
+    End If
+ 
+        
+'saveError:       MsgBox "The Error is :" & Err.Description
+ 
+      If opt = "mod" Then
+          
+          txtfields1(0).Locked = True
+      
+         ADOPRIMARYRS("FACTOR_CODE") = txtfields1(0).Text
+            
+         ADOPRIMARYRS.UpdateBatch adAffectAll
+             'adoPrimaryRS.AddNew
+         DB.CommitTrans
+         Screen.MousePointer = 0
+         stbar.Panels(2).Text = "Record Modified Successfully"
+         MsgBox "Record Modified Successfully", vbInformation, head
+            
+            
+         Call QUERY_MODE
+        Exit Sub
+      End If
+      
+      If opt = "del" Then
+            
+            'MsgBox "Are you sure you want to delete", vbYesNo, head
+            'Set rs = New Recordset
+            'rs.Open "Select country_code from IG_Country where country_code='" & txtFields1(0).Text & "'", DB
+            On Error GoTo delerr
+            DB.Execute ("delete from IG_CDNFACTOR where FACTOR_CODE='" + txtfields1(0).Text + "'")
+            
+            DB.CommitTrans
+            Screen.MousePointer = 0
+            stbar.Panels(2).Text = "Record Deleted Successfully"
+            MsgBox "Record Deleted Successfully", vbInformation, head
+            
+            Call QUERY_MODE
+            
+            Exit Sub
+      End If
+          opt = "qry"
+
+delerr:
+    If CStr(Mid$(err.Description, InStr(err.Description, "ORA") + 4, 5)) = "02292" Then
+        MsgBox "This product is in use.Cannot delete record.", vbInformation, head
+        opt = "del"
+        'BUTTON_Click (10)
+    End If
+        
+            'If err.Number = "-214756" Then
+            'MsgBox " '" & txtFields1(0).Text & "' cannot be Deleted as it is referred in another Table ", vbInformation, head
+            'DB.RollbackTrans
+            'Screen.MousePointer = 0
+        Call QUERY_MODE
+        
+    Exit Sub
+
+Case 10
+        'CANCEL
+        
+        desc.Caption = "Query"
+        Screen.MousePointer = 11
+        
+        Select Case opt
+            Case "add"
+                    DB.RollbackTrans
+                    stbar.Panels(2).Text = "Operation Canceled"
+           
+            Case "mod"
+                    DB.RollbackTrans
+                    stbar.Panels(2).Text = "Operation Canceled"
+            Case "del"
+                    DB.RollbackTrans
+                    stbar.Panels(2).Text = "Operation Canceled"
+        End Select
+        
+              Screen.MousePointer = 0
+        
+             opt = " "
+        Call QUERY_MODE
+        Call NEWFORM(BUTTON)
+             'BUTTON(0).SetFocus
+        
+        
+ Case 11
+        
+        Unload Me
+
+ End Select
+End Sub
+    
+Private Sub Command1_Click()
+
+        
+
+End Sub
+
+Private Sub Command3_Click()
+
+        
+End Sub
+
+Private Sub Combo1_Click(Index As Integer)
+Select Case Index
+    
+    Case 0
+            txtfields1(22).Text = Left(Combo1(0).Text, 1)
+    Case 2
+        If Combo1(2).Text = "YES" Then
+            Combo1(3).Enabled = True
+            Combo1(4).Enabled = True
+            Combo1(5).Enabled = True
+            Combo1(6).Enabled = True
+            Combo1(7).Enabled = True
+            Dim p As Integer
+            For p = 3 To 7
+            Combo1(0).Enabled = True
+            Next
+            txtfields1(24).Text = Left(Combo1(2).Text, 1)
+        Else
+            Combo1(3).Enabled = False
+            Combo1(4).Enabled = False
+            Combo1(5).Enabled = False
+            Combo1(6).Enabled = False
+            Combo1(7).Enabled = False
+            
+        End If
+        Case 3
+            txtfields1(25).Text = Left(Combo1(3).Text, 1)
+        Case 4
+            txtfields1(46).Text = Left(Combo1(4).Text, 1)
+        Case 5
+            txtfields1(47).Text = Left(Combo1(5).Text, 1)
+        Case 6
+            txtfields1(48).Text = Left(Combo1(6).Text, 1)
+        Case 7
+            txtfields1(49).Text = Left(Combo1(7).Text, 1)
+End Select
+End Sub
+
+Private Sub Form_Load()
+
+        Set rs = New Recordset
+        Set rs1 = New Recordset
+        Set rs2 = New Recordset
+        Set rs3 = New Recordset
+        
+        Set DB = New Connection
+        DB.CursorLocation = adUseClient
+        DB.Open connectstring
+        DATLAB.Caption = Date
+        opt = "qry"
+        Call QUERY_MODE
+        
+        rs.Open "select count(*)  from ig_param where FA_LINK='Y'", DB, adOpenDynamic, adLockBatchOptimistic
+        If rs(0) > 0 Then
+        
+        End If
+        
+        rs1.Open "select count(*) from ig_param where sale_transfer='I'", DB, adOpenDynamic, adLockBatchOptimistic
+        If rs1(0) > 0 Then
+        txtfields1(40).Locked = False
+'        txfFields1(41).Locked = False
+        'txfFields1(36).Locked = False
+        'txfFields1(37).Locked = False
+        End If
+        rs2.Open "select count(*)  from ig_param where DUTY_TRANSFER ='I'", DB, adOpenDynamic, adLockBatchOptimistic
+        If rs2(0) > 0 Then
+            Dim c As TextBox
+            For i = 38 To 45
+            For Each c In Me.Controls
+                If TypeOf c Is TextBox Then
+                    txtfields1(i).Locked = False
+            End If
+            Next
+            Next
+        End If
+         rs3.Open "select count(*) from ig_param where tax_transfer='I'", DB, adOpenDynamic, adLockBatchOptimistic
+         If rs3(0) > 0 Then
+            txtfields1(8).Locked = False
+            txtfields1(9).Locked = False
+            txtfields1(10).Locked = False
+            txtfields1(11).Locked = False
+            txtfields1(28).Locked = False
+            txtfields1(29).Locked = False
+        End If
+         
+        Call QUERY_MODE
+        Dim m As Integer
+        For m = 0 To 7
+        Combo1(m).Visible = False
+        Next
+       
+        
+End Sub
+Public Sub QUERY_MODE()
+
+opt = " "
+       
+        Set ADOPRIMARYRS = New Recordset
+            ADOPRIMARYRS.Open "select * from ig_invtype", DB, adOpenStatic, adLockOptimistic
+          If ADOPRIMARYRS.RecordCount = 0 Then
+            MsgBox "No Records Found", vbInformation, head
+         End If
+                  
+        Call BINDCONTLS
+             desc.Caption = "Query"
+            stbar.Panels(2).Text = "Query"
+      
+        Call NEWFORM(BUTTON)
+        Call DISABLCONTLS
+        
+    Exit Sub
+End Sub
+Public Sub BINDCONTLS()
+    On Error Resume Next
+    Dim c As TextBox
+    For Each c In Me.txtfields1
+        Set c.DataSource = ADOPRIMARYRS
+    Next
+End Sub
+
+Public Sub DISABLCONTLS()
+            Dim t As Control
+            For Each t In Me.Controls
+            If TypeOf t Is TextBox Then
+                t.Locked = True
+            End If
+            Next
+
+End Sub
+
+Public Sub ENABLCONTLS()
+Dim c As Control
+Frame1(0).Enabled = True
+For Each c In Me.Controls
+    If TypeOf c Is TextBox Then
+        c.Locked = False
+    End If
+Next
+End Sub
+
+Private Sub lovcancel_Click()
+        stbar.Panels(2).Text = ""
+        Buttonframe.Enabled = True
+        Frame3(1).Visible = False
+        SSTab1.Visible = True
+        Frame1(0).Enabled = True
+       ' Command1.Visible = True
+        DB.RollbackTrans
+        Call QUERY_MODE
+End Sub
+
+Private Sub lovok_Click()
+    Buttonframe.Enabled = True
+    Frame3(1).Visible = False
+    SSTab1.Visible = True
+    Buttonframe.Enabled = True
+    Frame3(1).Visible = False
+    SSTab1.Visible = True
+    If opt = "mod" Or opt = "del" Then
+        Set ADOPRIMARYRS = New Recordset
+        ADOPRIMARYRS.Open "Select FACTOR_TYPE,FACTOR_CODE,DESCRIPTION,GL_CODE From IG_CDNFACTOR where  FACTOR_CODE= '" & Ksldesc1.code & "'", DB, adOpenStatic, adLockOptimistic
+        Call BINDCONTLS
+        txtfields1(0).Locked = True
+        txtfields1(1).SetFocus
+        If opt = "del" Then
+            Call adddelmod(BUTTON)
+            stbar.Panels(2).Text = "  "
+            Call DISABLCONTLS
+        End If
+    End If
+    If Ksldesc1.listfield1 = "glcode" Then
+         txtfields1(2).Text = Ksldesc1.code
+         txtfields1(3).Text = Ksldesc1.Description
+         BUTTON(9).SetFocus
+    End If
+End Sub
+Private Sub txtFields1_Validate(Index As Integer, Cancel As Boolean)
+If opt = "add" Or opt = "mod" Then
+
+                If Not (txtfields1(Index).Text = "") Then
+                    txtfields1(Index).Text = UCase(txtfields1(Index).Text)
+                End If
+    
+ Select Case Index
+         Case 0
+                If txtfields1(0).Text = "" Then
+                MsgBox "Invoice Reference cannot be empty", vbInformation, head
+                Cancel = True
+                End If
+                Exit Sub
+                Set rs2 = New Recordset
+                rs2.Open "select * from IG_INVTYPE where inv_type='" & txtfields1(2).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs2.RecordCount > 0 Then
+                MsgBox (" This Code already defined")
+                Cancel = True
+                txtfields1(0).Text = ""
+                Exit Sub
+                End If
+                
+        Case 2
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  IG_CEXINVTYPE WHERE CEX_INVTYPE='" & txtfields1(2).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield1 = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield2 = "DESCRIPTION"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT DESCRIPTION FROM IG_CEXINVTYPE WHERE CEX_INVTYPE='" & txtfields1(2).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(3) = rs1("DESCRIPTION")
+                End If
+        Case 4
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  IG_CEXINVTYPE WHERE CEX_INVTYPE='" & txtfields1(4).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield1 = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield2 = "DESCRIPTION"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT DESCRIPTION FROM IG_CEXINVTYPE WHERE CEX_INVTYPE='" & txtfields1(4).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(5) = rs1("DESCRIPTION")
+                End If
+                
+        Case 6
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  IG_CEXINVTYPE WHERE CEX_INVTYPE='" & txtfields1(6).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield1 = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield2 = "DESCRIPTION"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT description FROM  IG_CEXINVTYPE WHERE CEX_INVTYPE='" & txtfields1(6).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(7) = rs1("DESCRIPTION")
+                End If
+        Case 27
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_TCMAS where tc='" & txtfields1(27).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "fa_tcmas"
+                    Ksldesc1.listfield1 = "tc"
+                    Ksldesc1.listfield2 = "tchead"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT TCHEAD FROM fa_tcmas WHERE tc='" & txtfields1(27).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(26) = rs1("tchead")
+                End If
+                
+         Case 30
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(30).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "fa_glmas"
+                    Ksldesc1.listfield1 = "glcode"
+                    Ksldesc1.listfield2 = "glhead"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(30).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(31) = rs1("glhead")
+                End If
+        
+        
+        Case 32
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(32).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "fa_glmas"
+                    Ksldesc1.listfield1 = "glcode"
+                    Ksldesc1.listfield2 = "glhead"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(32).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(33) = rs1("glhead")
+                End If
+        Case 34
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(34).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield1 = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield2 = "DESCRIPTION"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(34).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(35) = rs1("glhead")
+                End If
+        Case 36
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(36).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield1 = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield2 = "DESCRIPTION"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(36).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(37) = rs1("glhead")
+                End If
+        Case 38
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(38).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield1 = "IG_CEXINVTYPE"
+                    Ksldesc1.listfield2 = "DESCRIPTION"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(38).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(39) = rs1("glhead")
+                End If
+                
+       Case 40
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(40).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "glcode"
+                    Ksldesc1.listfield2 = "glhead"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(40).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(41) = rs1("glhead")
+                End If
+     Case 40
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(40).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "fa_glmas"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_tcmas WHERE glcode='" & txtfields1(40).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(41) = rs1("glhead")
+                End If
+
+    Case 42
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(42).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(42).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(43) = rs1("glhead")
+                End If
+     Case 44
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(44).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(44).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(45) = rs1("glhead")
+                End If
+            
+    Case 50
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(50).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(50).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(51) = rs1("glhead")
+                End If
+            
+    Case 52
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(52).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(52).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(53) = rs1("glhead")
+                End If
+            
+     Case 54
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(54).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(54).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(55) = rs1("glhead")
+                End If
+     Case 56
+         
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(56).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(56).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(57) = rs1("glhead")
+                End If
+            
+    Case 58
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(58).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(58).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(59) = rs1("glhead")
+                End If
+            
+        Case 60
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(60).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(60).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(61) = rs1("glhead")
+                End If
+    Case 62
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(62).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(62).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(63) = rs1("glhead")
+                End If
+            
+        Case 64
+                Set rs = New Recordset
+                rs.Open "SELECT COUNT(*) FROM  FA_glmas where glcode='" & txtfields1(64).Text & "' ", DB, adOpenDynamic, adLockBatchOptimistic
+                If rs(0) = 0 Then
+                    Frame3(1).Visible = True
+                    Frame3(1).ZOrder
+                    Buttonframe.Enabled = False
+                    listlb.Caption = "CDDN FACTOR"
+                    Ksldesc1.conn = connectstring
+                    Ksldesc1.Table = "FA_GLMAS"
+                    Ksldesc1.listfield1 = "GLCODE"
+                    Ksldesc1.listfield2 = "GLHEAD"
+                    Ksldesc1.SetFocus
+                Else
+                    Set rs1 = New Recordset
+                    rs1.Open "SELECT glhead FROM fa_glmas WHERE glcode='" & txtfields1(64).Text & "'", DB, adOpenDynamic, adLockBatchOptimistic
+                    txtfields1(65) = rs1("glhead")
+                End If
+            
+
+
+
+                
+
+
+
+
+        End Select
+        End If
+End Sub
+

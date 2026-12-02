@@ -1,0 +1,149 @@
+/*           
+  ksp_Scrap_Outpass '01','1175','2022-07-23'            
+*/          
+alter PROC [dbo].[ksp_Scrap_Outpass]                               
+@Divcode varchar(3),                              
+@Docno varchar(10),                              
+@Docdt varchar(15)                              
+AS                              
+  select x.doc_no,x.doc_date,x.inv_date,x.vehicle_no,x.packs,x.total_kgs,                          
+  --x.sno,                          
+  x.inv_no,x.add1,x.add2                            
+  ,x.add3,x.city,x.pincode,x.phone1,x.phone2,x.fax,x.email,x.webaddr,x.div_printname,x.div_unitname,x.area,x.carrier,x.spack_no,x.epack_no,                            
+  x.slname,x.slname,x.sadd1,x.sadd2,x.sadd3,x.spin,x.scity,x.sstate,x.scountry,x.sphone1,                            
+  x.sphone2,x.invpacks,x.invkgs,x.invkgs,x.lotcode,                            
+  x.scrdesc AS description,pd.div_logo ,pd.mark_mail,pd.iso_logo,pd.cinno, pd.gstinno,x.sup_gstinno,x.sup_stcode,x.hsn ,'' abbr 
+  ,x.UOM,x.STATENAME,x.semail  
+    from                            
+(select                              
+    ig_woutpasshd.doc_no,                              
+    ig_woutpasshd.doc_date,                              
+    ig_woutpasshd.inv_date,                              
+    ig_woutpasshd.vehicle_no,                              
+    count(ig_woutpassdt.nopacks) as packs,                              
+    ig_woutpasshd.total_kgs,                              
+    --ig_woutpassdt.sno,                              
+    ig_woutpassdt.inv_no,                              
+    pp_divmas.add1 ,                              
+    pp_divmas.add2 ,                              
+    pp_divmas.add3,                              
+    pp_divmas.city,                              
+    pp_divmas.pincode,                         
+      pp_divmas.phone1,                            
+      pp_divmas.phone2,                            
+      pp_divmas.fax,                            
+      pp_divmas.email,                            
+      pp_divmas.webaddr,                            
+    pp_divmas.div_printname,                              
+    pp_divmas.div_unitname,                  
+    fa_slmas.gstinno as sup_gstinno,                  
+    fa_slmas.gststatecode as sup_stcode,                    
+    ig_scraptype.hsn,                    
+    pp_divmas.gstinno as div_gstinno,                     
+    pp_divmas.cinno,                          
+    ig_area.name area,                              
+    ig_carrier.name carrier,                              
+    --convert(varchar,ig_bodt.spack_no)spack_no,                              
+    --convert(varchar,ig_bodt.epack_no)epack_no,            
+    0 as spack_no         , 0 AS epack_no,                   
+ case when isnull(ig_delmas.slname,'')<>'' then isnull(ig_delmas.slname,'')                         
+ else isnull(fa_slmas.slname,'')end slname,                        
+    case when isnull(ig_delmas.add1,'')<>'' then  isnull(ig_delmas.add1,'') else isnull(fa_slmas.add1,'') end as sadd1,  case when isnull(ig_delmas.add2,'')<>'' then  isnull(ig_delmas.add2,'') else isnull(fa_slmas.add2,'') end as sadd2,  case when isnull(
+  
+    
+ig_delmas.add3,'')<>'' then  isnull(ig_delmas.add3,'') else isnull(fa_slmas.add3,'') end as sadd3,case when isnull(ig_delmas.pin,'')<>'' then  isnull(ig_delmas.pin,'') else isnull(fa_slmas.pin,'') end as spin,case when isnull(ig_delmas.city,'')<>'' then  
+  
+    
+isnull(ig_delmas.city,'') else isnull(fa_slmas.city,'') end as scity,case when isnull(ig_delmas.state,'')<>'' 
+then  isnull(ig_delmas.state,'') else isnull(fa_slmas.state,'') end as sstate,case when isnull(ig_delmas.country,'')<>'' 
+then  isnull(ig_delmas.country,'') else isnull(fa_slmas.country,'') end as scountry,                                
+  case when isnull(ig_delmas.phone1,'')<>'' then  isnull(ig_delmas.phone1,'') else isnull(fa_slmas.phone1,'') end as sphone1, case when isnull(ig_delmas.phone2,'')<>'' then  isnull(ig_delmas.phone2,'') else isnull(fa_slmas.phone2,'') end as sphone2,      
+  
+    
+    --ig_winvdt.packs as invpacks,                              
+    ig_winvdt.qty as invkgs,                              
+    --ig_winvdt.lotcode,               
+    0 AS   invpacks,  0 AS lotcode,              
+    ig_scraptype.scrdesc     ,'' abbr  
+	,ig_woutpassdt.UOM,pp_divmas.STATENAME,fa_slmas.email as semail   
+from                              
+    ig_woutpasshd ig_woutpasshd inner join ig_woutpassdt ig_woutpassdt on               
+        ig_woutpasshd.divcode = ig_woutpassdt.divcode and                              
+        ig_woutpasshd.doc_no = ig_woutpassdt.doc_no and                              
+        ig_woutpasshd.doc_date = ig_woutpassdt.doc_date                              
+    inner join pp_divmas pp_divmas on                              
+        ig_woutpasshd.divcode = pp_divmas.divcode                              
+    left outer join ig_area ig_area on                              
+        ig_woutpasshd.area_code = ig_area.area_code                           
+    left outer join ig_carrier ig_carrier on                              
+        ig_woutpasshd.carrier_code = ig_carrier.carrier_code                              
+    inner join ig_winvhd ig_winvhd on                              
+        ig_woutpassdt.divcode = ig_winvhd.divcode and                              
+        ig_woutpassdt.inv_tye = ig_winvhd.inv_type and                              
+        ig_woutpassdt.inv_no = ig_winvhd.invono                              
+    --inner join ig_bodt ig_bodt on                              
+    --    ig_winvhd.bo_type = ig_bodt.bo_type and                              
+    --    ig_winvhd.bo_no = ig_bodt.bo_no                            
+    left outer join ig_delmas ig_delmas on                              
+        ig_winvhd.party_code = ig_delmas.slcode                              
+ left outer join fa_slmas fa_slmas on                              
+        ig_winvhd.party_code = fa_slmas.slcode                         
+    inner join ig_winvdt ig_winvdt on                              
+        ig_winvhd.divcode = ig_winvdt.divcode and                              
+        ig_winvhd.inv_type = ig_winvdt.inv_type and                              
+        ig_winvhd.invono = ig_winvdt.invono and ig_winvdt.prod_code=ig_woutpassdt.product_code                                      
+        --and ig_winvdt.bo_sno=ig_bodt.sl_no                           
+      --  and ig_woutpassdt.uom=ig_winvdt.pack_type                            
+    inner join ig_scraptype ig_scraptype on                              
+        ig_winvdt.divcode = ig_scraptype.divcode and                              
+        ig_winvdt.prod_code = ig_scraptype.scrtyp                     
+        where ig_woutpasshd.doc_no=@docno and ig_woutpasshd.doc_date=@docdt                            
+        and ig_woutpasshd.divcode=@divcode                              
+group by ig_woutpasshd.doc_no,                              
+    ig_woutpasshd.doc_date,                              
+    ig_woutpasshd.inv_date,                              
+    ig_woutpasshd.vehicle_no,                              
+    --ig_woutpasshd.packs,                              
+    ig_woutpasshd.total_kgs,                              
+    ig_woutpassdt.nopacks,                              
+    ig_woutpassdt.inv_no,                  
+    pp_divmas.gstinno,                               
+    pp_divmas.add1 ,                              
+    pp_divmas.add2 ,                              
+    pp_divmas.add3,                              
+    pp_divmas.city,                              
+    pp_divmas.pincode,                            
+    pp_divmas.phone1,                            
+      pp_divmas.phone2,                            
+      pp_divmas.fax,                            
+      pp_divmas.email,                            
+      pp_divmas.webaddr,                              
+    pp_divmas.div_printname,                              
+    pp_divmas.div_unitname,pp_divmas.cinno,                              
+     ig_area.name ,                 
+    ig_carrier.name ,                              
+    --ig_bodt.spack_no,                              
+    --ig_bodt.epack_no,                              
+    ig_delmas.slname,                              
+    ig_delmas.add1,                              
+    ig_delmas.add2,                    
+    ig_delmas.add3,                              
+    ig_delmas.pin,                            
+    ig_delmas.city,                              
+    ig_delmas.state,                             
+    ig_delmas.country,                            
+    ig_delmas.phone1,         
+    ig_delmas.phone2,                             
+    --ig_winvdt.packs,                              
+    ig_winvdt.qty ,                              
+    --ig_winvdt.lotcode,                   
+    fa_slmas.gstinno,                  
+    fa_slmas.gststatecode,                    
+    ig_scraptype.hsn,                         
+    ig_scraptype.scrdesc   ,fa_slmas.slname  ,fa_slmas.add1,fa_slmas.add2,fa_slmas.add3,                        
+     fa_slmas.city,fa_slmas.state,fa_slmas.pin,fa_slmas.country,fa_slmas.phone1,fa_slmas.phone2  
+	 ,ig_woutpassdt.UOM,pp_divmas.STATENAME,fa_slmas.email    
+  )x left outer join pp_divmas pd on pd.divcode=@divcode     
+go
+        
+                      

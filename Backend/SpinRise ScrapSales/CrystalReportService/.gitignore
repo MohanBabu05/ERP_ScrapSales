@@ -1,0 +1,12 @@
+# Build output
+bin/
+obj/
+*.user
+
+# Runtime artifacts
+Logs/
+Temp/
+*.log
+
+# Verification / test artifacts (not part of the deliverable)
+VERIFIED_*.pdf

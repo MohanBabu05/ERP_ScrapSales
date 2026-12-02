@@ -1,0 +1,1 @@
+alter table fa_slmas alter column AGENT_CODE varchar(7)

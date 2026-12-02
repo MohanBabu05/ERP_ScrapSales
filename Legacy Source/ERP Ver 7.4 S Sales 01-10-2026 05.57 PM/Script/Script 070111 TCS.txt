@@ -1,0 +1,13 @@
+
+
+GO
+ALTER TABLE IG_WINVHD ADD Educess_tcsPer numeric(5,2) default(0)
+GO
+ALTER TABLE IG_WINVHD ADD hscess_tcsPer numeric(5,2) default(0)
+Go
+ALTER TABLE IG_WINVHD ADD tcs_Per numeric(5,2) default(0)
+Go
+ALTER TABLE IG_WINVHD ADD TCSAssValue numeric(12,2) default(0)
+Go
+ALTER TABLE IG_WINVHD ADD TCSToTValue numeric(12,2) default(0)
+Go

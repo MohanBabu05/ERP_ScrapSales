@@ -1,0 +1,17 @@
+
+-- sp_ScrapChallan '01','14000001','SS'
+alter proc sp_ScrapChallan   
+@DIVCODE VARCHAR(5),@INVNO VARCHAR(25),@INVTYPE VARCHAR(25)   
+AS            
+Select  M.ST_PER AS tAX_PER,A.BED_AMT AS BEDAMT,A.CESS_AMT AS CESSAMT,A.EDU_CESSAMT AS EDUAMT,A.HS_CESSAMT AS HSAMT,
+m.HSCESS_TCSPER AS hstcsper,m.EDUCESS_TCSPER AS educessper,a.*,m.*,c.*,d.*,f.*,g.TINNO AS dtinno,g.DIV_PRINTNAME AS divname,
+g.DIV_UNITNAME,g.Add1 as dAdd1,g.Add2 as dAdd2,g.ADD3 as dAdd3,g.CITY as dCity,g.PINCODE as dPINCODE,
+g.STATENAME as dSTATENAME,g.PHONE1 as dphone,g.FAX as dfax,g.HOEmail as gemail,g.WEBADDR,g.CGST,g.CGSTDT,g.ecc,
+CONVERT (DATETIME , a.INVDT+a.PREP_TIME) AS PREP_TIME_1,CONVERT (DATETIME , a.INVDT+a.REM_TIME) AS REM_TIME_1,g.DIV_LOGO  
+from ig_winvhd a   
+inner join ig_winvdt m on a.divcode=m.divcode and  a.INVONO=m.INVONO and a.INV_TYPE=m.INV_TYPE  
+inner join ig_scraptype c on c.divcode=m.DIVCODE and  m.PROD_CODE=c.scrtyp  
+inner join fa_slmas d on d.slcode=a.PARTY_CODE  
+inner join ig_Carrier f on a.CARR_CODE=f.CARRIER_CODE  
+inner join pp_divmas g  on a.divcode=g.Divcode  
+where a.divcode = @DIVCODE and a.INVONO = @INVNO and a.INV_TYPE = @INVTYPE   

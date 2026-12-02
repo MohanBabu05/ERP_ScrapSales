@@ -1,0 +1,5 @@
+& "C:\Program Files\IIS Express\iisexpress.exe" /path:"D:\My Project\SpinRise Scrap Sales\SpinRise\Development\Backend\SpinRise ScrapSales\CrystalReportService" /port:5084
+
+Scrap Sales ports: React 5082, API 5083, Crystal Report Service 5084
+(Spinrise's own Crystal service uses 5051, so both can run side by side).
+Health check: http://localhost:5084/api/health

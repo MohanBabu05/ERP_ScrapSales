@@ -1,0 +1,154 @@
+/*  
+ Ksp_WSal_SalesDayBookDate_gst '01','2020-04-01','2020-11-30','ALL'  
+*/      
+ALTER PROC Ksp_WSal_SalesDayBookDate_gst        
+(        
+ @DivCode VARCHAR(2),        
+ @FDate VARCHAR(10),        
+ @TDate VARCHAR(10),        
+ @InvType VARCHAR(10)        
+)        
+AS        
+BEGIN        
+	select       
+	ig_Rinvhd.divcode,      
+	ig_Rinvhd.inv_type,      
+	ig_Rinvhd.inv_no,      
+	ig_Rinvhd.date,      
+	ig_Rinvhd.cust_code,      
+	ig_Rinvdt.packs,      
+	ig_Rinvdt.nett_kgs,      
+	ig_Rinvdt.rate_ex,      
+	ig_Rinvdt.value,      
+	ig_Rinvdt."CHARITY",        
+	ig_Rinvdt."BED_AMT",        
+	ig_Rinvdt."LSC_AMT",        
+	ig_Rinvdt."EDUCESS_AMT",        
+	ig_Rinvdt."HSCESS_AMT",        
+	0 as CashDiscountAmt,      
+	0 as "PACK_CHRG",        
+	isnull(ig_Rinvdt."freight",0)"freight",        
+	isnull(ig_Rinvdt."Ins_Amt",0)"Ins_Amt",  
+    isnull(ig_Rinvhd."TCS_PER",0)"TCS_PER",       
+	isnull(ig_Rinvdt."TCS_Amt",0)"TCS_Amt",        
+	isnull(ig_Rinvdt."fwdchrg",0)"fwdchrg",        
+	isnull(ig_Rinvdt."Round_off",0)"Round_off",        
+	ig_Rinvdt."Tot_Amt",        
+	ig_Rinvdt."Taxable_Values",        
+	ig_Rinvdt."TAX_PER",        
+	ig_Rinvdt."TAX_AMT",  
+	ig_rinvdt.CESS_AMT,        
+	isnull(ig_Rinvdt."CGSTPER",0) AS "CGST_PER",      
+	isnull(ig_Rinvdt."CGSTAMT",0) AS "CGST_AMT",      
+	isnull(ig_Rinvdt."SGSTPER",0) AS "SGST_PER",      
+	isnull(ig_Rinvdt."SGSTAMT",0) AS "SGST_AMT",      
+	isnull(ig_Rinvdt."IGSTPER",0) AS "IGST_PER",      
+	isnull(ig_Rinvdt."IGSTAMT",0) AS "IGST_AMT",      
+	FA_SLMAS."slname",        
+	FA_SLMAS."TINNO",        
+	FA_SLMAS."GSTINNO" AS CUSTGSTIN,        
+	FA_SLMAS_1."slname" AS AGENTNAME,        
+	PP_DIVMAS."DIV_PRINTNAME",        
+	PP_DIVMAS."DIV_UNITNAME",        
+	PP_DIVMAS."GSTINNO",        
+	IG_INVTYPE."INV_CAT",        
+	IG_INVTYPE.description as invoiceDescription,      
+	IG_PACKTYPE."DESCRIPTION",        
+	IG_RPRODUCT."PRODUCT_CODE",        
+	IG_RPRODUCT.description,       
+	IG_RPRODUCT."HSN"        
+	from ig_Rinvhd ig_Rinvhd       
+	inner join ig_Rinvdt ig_Rinvdt ON ig_Rinvdt.inv_type=ig_Rinvhd.inv_type and ig_Rinvdt.inv_no=ig_Rinvhd.inv_no       
+	inner join IG_RPRODUCT IG_RPRODUCT on IG_RPRODUCT.product_code=ig_Rinvdt.product_code AND IG_RPRODUCT.divcode=ig_Rinvhd.divcode      
+	inner join fa_slmas fa_slmas on  fa_slmas.slcode = ig_Rinvhd.cust_code      
+	left join fa_slmas FA_SLMAS_1 on FA_SLMAS_1.slcode = ig_Rinvhd.brok_code      
+	inner join ig_packtype IG_PACKTYPE on ig_packtype.pack_type=IG_RPRODUCT.pack_type      
+	inner join pp_divmas pp_divmas ON pp_divmas.DIVCODE = ig_Rinvhd.divcode      
+	inner join ig_invtype ig_invtype  ON ig_invtype.divcode=  ig_Rinvhd.divcode AND ig_invtype.INV_TYPE=ig_Rinvhd.INV_TYPE      
+	WHERE ig_Rinvhd.divcode=@DivCode AND ig_Rinvhd.date  Between @FDate  and @TDate AND       
+	((@InvType='ALL' AND ig_Rinvhd.INV_TYPE IN (SELECT DISTINCT INV_TYPE FROM IG_INVTYPE WHERE INV_TYPE LIKE 'W%'))       
+	OR (ig_Rinvhd.inv_type=@InvType))        
+	ORDER BY ig_Rinvhd.inv_no , ig_Rinvhd.DATE,ig_Rinvhd.inv_type,fa_slmas.slname      
+END        
+      
+      
+      
+GO
+/*  
+ Ksp_WSal_SalesDayBookCust '01','2020-04-01','2020-11-30','ALL','C1B0003','D9T0001'  
+*/      
+Create PROC Ksp_WSal_SalesDayBookCust    
+(        
+ @DivCode VARCHAR(2),        
+ @FDate VARCHAR(10),        
+ @TDate VARCHAR(10),        
+ @InvType VARCHAR(10),
+ @FCust varchar(30),
+ @TCust varchar(30)        
+)        
+AS        
+BEGIN        
+	select       
+	ig_Rinvhd.divcode,      
+	ig_Rinvhd.inv_type,      
+	ig_Rinvhd.inv_no,      
+	ig_Rinvhd.date,      
+	ig_Rinvhd.cust_code,      
+	ig_Rinvdt.packs,      
+	ig_Rinvdt.nett_kgs,      
+	ig_Rinvdt.rate_ex,      
+	ig_Rinvdt.value,      
+	ig_Rinvdt."CHARITY",        
+	ig_Rinvdt."BED_AMT",        
+	ig_Rinvdt."LSC_AMT",        
+	ig_Rinvdt."EDUCESS_AMT",        
+	ig_Rinvdt."HSCESS_AMT",        
+	0 as CashDiscountAmt,      
+	0 as "PACK_CHRG",        
+	isnull(ig_Rinvdt."freight",0)"freight",        
+	isnull(ig_Rinvdt."Ins_Amt",0)"Ins_Amt",  
+    isnull(ig_Rinvhd."TCS_PER",0)"TCS_PER",       
+	isnull(ig_Rinvdt."TCS_Amt",0)"TCS_Amt",        
+	isnull(ig_Rinvdt."fwdchrg",0)"fwdchrg",        
+	isnull(ig_Rinvdt."Round_off",0)"Round_off",        
+	ig_Rinvdt."Tot_Amt",        
+	ig_Rinvdt."Taxable_Values",        
+	ig_Rinvdt."TAX_PER",        
+	ig_Rinvdt."TAX_AMT",  
+	ig_rinvdt.CESS_AMT,        
+	isnull(ig_Rinvdt."CGSTPER",0) AS "CGST_PER",      
+	isnull(ig_Rinvdt."CGSTAMT",0) AS "CGST_AMT",      
+	isnull(ig_Rinvdt."SGSTPER",0) AS "SGST_PER",      
+	isnull(ig_Rinvdt."SGSTAMT",0) AS "SGST_AMT",      
+	isnull(ig_Rinvdt."IGSTPER",0) AS "IGST_PER",      
+	isnull(ig_Rinvdt."IGSTAMT",0) AS "IGST_AMT",      
+	FA_SLMAS."slname",        
+	FA_SLMAS."TINNO",        
+	FA_SLMAS."GSTINNO" AS CUSTGSTIN,        
+	FA_SLMAS_1."slname" AS AGENTNAME,        
+	PP_DIVMAS."DIV_PRINTNAME",        
+	PP_DIVMAS."DIV_UNITNAME",        
+	PP_DIVMAS."GSTINNO",        
+	IG_INVTYPE."INV_CAT",        
+	IG_INVTYPE.description as invoiceDescription,      
+	IG_PACKTYPE."DESCRIPTION",        
+	IG_RPRODUCT."PRODUCT_CODE",        
+	IG_RPRODUCT.description,       
+	IG_RPRODUCT."HSN"        
+	from ig_Rinvhd ig_Rinvhd       
+	inner join ig_Rinvdt ig_Rinvdt ON ig_Rinvdt.inv_type=ig_Rinvhd.inv_type and ig_Rinvdt.inv_no=ig_Rinvhd.inv_no       
+	inner join IG_RPRODUCT IG_RPRODUCT on IG_RPRODUCT.product_code=ig_Rinvdt.product_code AND IG_RPRODUCT.divcode=ig_Rinvhd.divcode      
+	inner join fa_slmas fa_slmas on  fa_slmas.slcode = ig_Rinvhd.cust_code      
+	left join fa_slmas FA_SLMAS_1 on FA_SLMAS_1.slcode = ig_Rinvhd.brok_code      
+	inner join ig_packtype IG_PACKTYPE on ig_packtype.pack_type=IG_RPRODUCT.pack_type      
+	inner join pp_divmas pp_divmas ON pp_divmas.DIVCODE = ig_Rinvhd.divcode      
+	inner join ig_invtype ig_invtype  ON ig_invtype.divcode=  ig_Rinvhd.divcode AND ig_invtype.INV_TYPE=ig_Rinvhd.INV_TYPE      
+	WHERE ig_Rinvhd.divcode=@DivCode AND ig_Rinvhd.date  Between @FDate  and @TDate AND       
+	((@InvType='ALL' AND ig_Rinvhd.INV_TYPE IN (SELECT DISTINCT INV_TYPE FROM IG_INVTYPE WHERE INV_TYPE LIKE 'W%'))       
+	OR (ig_Rinvhd.inv_type=@InvType)) and ig_Rinvhd.cust_code between @FCust and @TCust        
+	ORDER BY ig_Rinvhd.inv_no , ig_Rinvhd.DATE,ig_Rinvhd.inv_type,fa_slmas.slname      
+END        
+      
+      
+      
+      GO

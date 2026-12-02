@@ -1,0 +1,78 @@
+CREATE PROC sp_ScrapStockMod  
+(  
+@div AS VARCHAR(2),  
+@Itemcode AS VARCHAR(10),  
+@invno AS VARCHAR(8)  
+  
+)  
+AS   
+BEGIN  
+ SET NOCOUNT ON;  
+ SELECT  scrtype, sum(rec)AS Recqty ,sum(isu) as Issueqty, sum(rec -isu )AS closeqty  
+ from  
+ (SELECT scrtyp AS scrtype,sum(isnull(Qty,0))AS rec ,0 as isu FROM ig_wrecdt  
+  where divcode =@div AND  scrtyp =@Itemcode  
+  
+ GROUP BY scrtyp  
+ UNION  
+ SELECT prod_code AS scrtype ,0 as rec, sum(isnull(qty,0)) isu FROM ig_winvdt   
+   
+ where divcode =@div AND  prod_code =@Itemcode AND INVONO <> @invno    
+ GROUP BY prod_code  
+ )x  
+  
+ GROUP BY scrtype  
+END  
+
+go
+
+CREATE PROC sp_ScrapStock  
+(  
+@div AS VARCHAR(2),  
+@Itemcode AS VARCHAR(10)  
+   
+)  
+AS   
+BEGIN  
+ SET NOCOUNT ON;  
+ SELECT  scrtype, sum(rec)AS Recqty ,sum(isu) as Issueqty, sum(rec -isu )AS closeqty  
+ from  
+ (SELECT scrtyp AS scrtype,sum(isnull(Qty,0))AS rec ,0 as isu FROM ig_wrecdt  
+  where divcode =@div AND  scrtyp =@Itemcode  
+  
+ GROUP BY scrtyp  
+ UNION  
+ SELECT prod_code AS scrtype ,0 as rec, sum(isnull(qty,0)) isu FROM ig_winvdt  
+  
+ where divcode =@div AND  prod_code =@Itemcode  
+ GROUP BY prod_code  
+ )x  
+  
+ GROUP BY scrtype  
+END 
+
+go
+CREATE PROC sp_ScrapStockAll  
+(  
+@div AS VARCHAR(2)  
+)  
+AS   
+BEGIN  
+ SET NOCOUNT ON;  
+   
+ select y.scrtyp AS [Code],y.scrdesc[Description] ,sum(x.rec)AS Recqty ,sum(x.isu) as Issueqty, sum(x.rec -x.isu )AS closeqty  
+ from  
+ (SELECT divcode,scrtyp AS scrtype,sum(isnull(Qty,0))AS rec ,0 as isu FROM ig_wrecdt  
+  where divcode =@div   
+  
+  GROUP BY divcode, scrtyp  
+ UNION  
+ SELECT divcode,prod_code AS scrtype ,0 as rec, sum(isnull(qty,0)) isu FROM ig_winvdt  
+ where divcode =@div   
+ GROUP BY divcode,prod_code  
+ )x INNER JOIN IG_SCRAPTYPE y  ON x.divcode =y.divcode AND x.scrtype = y.scrtyp   
+   
+   
+ GROUP BY scrtyp,scrdesc  
+END  
+   

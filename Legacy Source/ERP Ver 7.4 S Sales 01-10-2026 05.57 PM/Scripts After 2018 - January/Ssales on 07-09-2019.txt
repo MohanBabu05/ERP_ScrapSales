@@ -1,0 +1,33 @@
+ ALTER TABLE IG_WRECDT ADD VALUE NUMERIC(9,3)
+go
+   
+create proc Ksp_ScrapStockonDate    
+(    
+@divcode varchar(2),    
+@yfdate varchar(15),    
+@yldate varchar(15),    
+@pdate varchar(15),    
+@fItem varchar(20),    
+@TItem varchar(20)    
+)    
+as    
+SELECT X.SCRTYP,x.scrdesc,x.UOM,(SUM(X.REC)+sum(ajt))-SUM(X.ISS) AS OP,    
+(SUM(X.REC)+sum(ajt))-(SUM(X.ISS)) AS CLOSSTK , sum(RecVal)+sum(adjVal)-sum(IssVal) CloseVal FROM     
+    
+ (SELECT B.SCRTYP,c.scrdesc,c.UOM,SUM(isnull(B.QTY,0)) AS REC,0 AS ISS,0 as Ajt,sum(b.Value) RecVal,0 IssVal     , 0 adjVal FROM IG_WRECDT B inner join IG_SCRAPTYPE C on B.divcode = C.divcode  AND B.SCRTYP=C.SCRTYP where  B.DIVCODE =  '01' AND B.RECPTDT b
+etween @yfdate and @yldate  AND B.RECPTDT between @yfdate and @pdate    AND C.SCRTYP >= @fItem AND C.SCRTYP<=    
+@tItem and B.qty>0 GROUP BY B.SCRTYP,c.scrdesc,c.UOM      
+     
+ Union All select PROD_CODE,c.scrdesc,c.UOM,0 AS REC,sum(b.qty) AS ISS,0 as Ajt,0 RecVal ,sum(b.AMOUNT) IssVal,0 AdjVal from ig_winvhd a  inner join ig_winvdt b on a.divcode = b.divcode and  A.INVONO=B.INVONO inner join IG_SCRAPTYPE C on  b.divcode = c.di
+vcode AND B.PROD_CODE=C.SCRTYP   WHERE a.DIVCODE =  '01' AND a.invdt between @yfdate and @yldate     
+ AND a.invdt between @yfdate and @pdate  AND  C.SCRTYP >= @fItem AND C.SCRTYP<= @tItem GROUP BY PROD_CODE,c.scrdesc,c.UOM     
+    
+    
+Union All SELECT B.Scrap,c.scrdesc,c.UOM,0 AS REC,0 AS ISS,sum(qty) as Ajt,0 RecVal ,0 IssVal  , 0 adjVal FROM ig_wadustment B inner join IG_SCRAPTYPE C on  B.divcode = C.divcode  AND B.Scrap=C.SCRTYP WHERE B.DIVCODE =  '01'  AND     
+B.date between @yfdate and @pdate  AND C.SCRTYP >= @fItem AND C.SCRTYP<=  @tItem AND B.Scrap=C.SCRTYP and B.qty>0 GROUP BY B.Scrap,c.scrdesc,c.UOM      
+    
+    
+ ) X GROUP BY X.SCRTYP,x.scrdesc,x.UOM ORDER BY X.SCRTYP    
+    
+
+go

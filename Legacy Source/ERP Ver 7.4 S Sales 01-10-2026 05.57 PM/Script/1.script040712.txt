@@ -1,0 +1,2117 @@
+alter tRIGGER [dbo].[INSSCRPHD] ON [dbo].[IG_WINVHD] FOR INSERT AS            
+                                            
+DECLARE                                              
+          
+  @v_divcode VARCHAR(2),   @v_invtc   NUMERIC(2),    @v_invtype    varchar(2),                                              
+  @v_invno   NUMERIC(6),   @v_invdt   DATETIME,      @v_slcode    VARCHAR(7),                                              
+  @v_ordno   NUMERIC(6),   @v_orddt   DATETIME,      @v_paymode   VARCHAR(2),                                              
+  @v_crdays  NUMERIC(3),   @v_taxcode VARCHAR(3),    @v_cglcode   VARCHAR(6),                                              
+  @v_salegl  VARCHAR(6),   @v_taxgl   VARCHAR(6),    @v_scgl      VARCHAR(6),                                              
+  @v_bedgl   VARCHAR(6),   @v_ocgl    VARCHAR(6),    @v_insgl     VARCHAR(6),                                              
+  @v_aedgl   varchar(6),   @v_cessgl  varchar(6),    @v_charitygl Varchar(6),                                               
+  @v_freightgl varchar(6), @v_itgl   VARCHAR(6),   @v_itscgl      VARCHAR(6),                          
+  @v_hscessgl varchar(6), @v_edcessgl   VARCHAR(6),   @v_tcsgl   VARCHAR(6),                            
+  @v_edtcsgl   VARCHAR(6),   @v_hstcsgl   VARCHAR(6),                                          
+  @v_roffgl  VARCHAR(6),   @v_saleval DECIMAL(12,2), @v_bedamt    NUMERIC(9,2),                                               
+  @v_taxamt  NUMERIC(9,2), @v_scamt   NUMERIC(7,2),  @v_ocamt   NUMERIC(7,2),                                                
+  @v_insamt  NUMERIC(9,2), @v_roff    NUMERIC(3,2),  @v_invamt  DECIMAL(12,2),                                              
+  @v_charity numeric(9,2), @v_cess    numeric(9,2),  @v_aedamt numeric(10,2),                                                 
+  @v_cnt     NUMERIC,      @v_count   numeric,       @v_gvocno  NUMERIC(6),                                              
+  @v_ldate   DATETIME,     @v_abstc   numeric(2),    @saletrnty char(1),                                              
+  @taxtrnty    char(1),    @dutytrnty char(1),       @fa_link char(1),                                              
+  @v_area varchar(4),     @v_stflg  char(1), @v_slpost char(1) ,                                              
+  @V_FT CHAR(1),@v_hndgl varchar(6),@v_hcamt numeric(9,2),@tdsrt decimal(5,2),                            
+  @eduper decimal(5,2),@hsper decimal(5,2),@itscper decimal(5,2)                                            
+  , @v_itamt   numeric(12,2),   @v_itscamt      numeric(12,2),                          
+  @v_hscessamt numeric(12,2), @v_edcessamt   numeric(12,2),   @v_tcsamt  numeric(12,2),                            
+  @v_edtcsamt   numeric(12,2),   @v_hstcsamt   numeric(12,2),                                             
+  @v_scrap varchar(3),@v_tdsglcode decimal(4,0)                          
+,@faapp char(1)                
+
+
+select @faapp=isnull(salapp,'N') from fa_param                
+
+if @faapp='N'                
+  begin          
+
+          
+BEGIN                                              
+    SELECT @v_abstc = fromjvtc  from FA_PARAM                                              
+    if @@rowcount = 0                                              
+     BEGIN                                              
+        set @v_abstc = 40 --30                                              
+        insert into fa_param(fromjvtc) values(40)--30                                              
+     END                                               
+    else                                              
+        if @v_abstc is null                                              
+        BEGIN                                              
+           set @v_abstc = 40 --30                                              
+           update fa_param set fromjvtc = 40 --30                                              
+        END                                               
+                                              
+   select @v_count = count(*) from fa_tcmas where tc = @v_abstc                                      
+    if @v_count = 0                                               
+    insert into fa_tcmas(tc,tchead,tcabbr)                                              
+       values(@v_abstc,'General Journal','GJV')                                              
+                                              
+  SET @v_gvocno = 999999                                                                  
+   SELECT @v_divcode = DIVCODE,     @v_invno   = CAST(substring(INVONO,3,8)AS NUMERIC),                                               
+          @v_invdt   = INVDT,     @v_invtype= inv_type,                                             
+   @v_slcode  = PARTY_CODE,                                         
+   @v_crdays  = CREDIT_DAY,     @v_paymode = PAY_MODE,                                              
+   @v_saleval = MATL_VALUE,                                               
+   @v_taxamt  = TAX,     @v_scamt   = sc_amt,                                              
+   @v_scamt   = SC_AMT,                                       
+   @v_bedamt  = BED_AMT,     @v_aedamt  = AED_AMT, @v_cess = cess_amt,                                             
+   @v_itamt =itamt ,   @v_itscamt=itscamt,                          
+   @v_hscessamt =hs_cessamt,@v_edcessamt=edu_cessamt,   @v_tcsamt=tcs_amt,                            
+   @v_edtcsamt=educess_tcsamt,   @v_hstcsamt=hscess_tcsamt,                                             
+   @v_roff    = Roundoff,                                                   
+   @v_invamt  = TOTALAMT, @v_area    =DESPATCH_TO                                      
+   FROM INSERTED                                                       
+                  
+SELECT @fa_link= fa_link,@saletrnty=SALE_TRANSFER, @taxtrnty=TAX_TRANSFER, @dutytrnty=DUTY_TRANSFER from  ig_param where divcode=@v_divcode                                                        
+                  
+SELECT @V_FT = FA_TRANSFER FROM IG_INVTYPE WHERE DIVCODE = @V_DIVCODE AND INV_TYPE =@v_invtype                                     
+                                              
+IF @fa_link='Y'  AND @V_FT = 'Y'                                              
+ BEGIN                                              
+    SELECT @v_ldate = DATEADD(DAY,-1*DAY(DATEADD(MONTH,1,                                              
+                   @v_invdt)),DATEADD(MONTH,1,@v_invdt))                                              
+                                              
+    select @v_stflg=state_flag from ig_area a,ig_state b  where a.state_code=b.state_code and a.area_code=@v_area                                              
+    IF @v_stflg='L'                                                
+  BEGIN                                              
+   SELECT @v_invtc = tc_code,      @v_salegl=SALE_AC_L,        @v_taxgl=tax_ac,   @v_scgl=lsc_ac,                                              
+      @v_cessgl=cess_ac_l,     @v_charitygl=charity_ac_l,  @v_bedgl=bed_ac_l, @v_aedgl=aed_ac_l,                                              
+      @v_freightgl=freight_ac, @v_insgl=ins_ac,   @v_roffgl=rndoff_ac, @v_itgl=itac,                   
+      @v_itscgl=itscac,                          
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,                            
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                                                
+     FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@v_invtype                                      
+          END                                               
+     ELSE                                              
+  BEGIN                                               
+   SELECT  @v_invtc = tc_code,      @v_salegl=SALE_AC_is,        @v_taxgl=cst_ac,    @v_scgl=lsc_ac,                                              
+      @v_cessgl=cess_ac_is,    @v_charitygl=charity_ac_is,  @v_bedgl=bed_ac_is, @v_aedgl=aed_ac_is,                                              
+      @v_freightgl=freight_ac, @v_insgl=ins_ac,             @v_roffgl=rndoff_ac, @v_itgl=itac, @v_itscgl=itscac,                          
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,                            
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                                                                    
+     FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@v_invtype                                      
+END                                              
+                                              
+--PRODUCT VALUE                                               
+                                              
+   IF (@v_salegl IS NOT NULL AND @v_salegl <> '' and @saletrnty='I')                                               
+    BEGIN                                              
+       SET @v_cnt = 0                  
+                                              
+       SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+       WHERE divcode = @v_divcode AND glcode = @v_salegl AND                     
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                              
+                                  
+       IF @v_cnt > 0                                               
+         UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_saleval, 0)                                      
+          WHERE divcode = @v_divcode AND glcode = @v_salegl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                      
+          vocsno = 2 and trntype = 'SA'                                              
+       ELSE                                              
+          INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                                              
+          VALUES(@v_divcode,@v_salegl,@v_invno,@v_invdt,2,@v_invtc,                                              
+             'Sales Invoice',ISNULL(@v_saleval,0),'SA')                        
+     END                                              
+                                              
+---EXCISE AMOUNT                                              
+--BED                                              
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                      
+   WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                   
+                                               
+   IF ISNULL(@v_bedamt,0) >0 AND (@v_bedgl IS NOT NULL and @v_bedgl <> '' and @dutytrnty='I')                                              
+   BEGIN                                              
+    IF @v_cnt=0                                                
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_bedgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_bedamt,0),'SA')                                              
+     ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_bedamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                      
+          vocsno = 2 and trntype = 'SA'                                              
+   END                                              
+--AED                                              
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+                                              
+   IF ISNULL(@v_aedamt,0) >0 AND (@v_aedgl IS NOT NULL and @v_aedgl <> '' and @dutytrnty='I')                                              
+   BEGIN                          
+    IF @v_cnt=0                                              
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_aedgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_aedamt,0),'SA')                                              
+    ELSE                                                
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_aedamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                              
+   END                                              
+                                              
+--TAX AMOUNT                                              
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_taxamt,0) >0 AND (@v_taxgl IS NOT NULL and @v_taxgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+   BEGIN                                              
+    IF @v_cnt=0                                                
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                         
+        VALUES(@v_divcode,@v_taxgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+       'Sales Invoice',ISNULL(@v_taxamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_taxamt, 0)                              
+          WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                            
+   END                                              
+--SURCHARGE AMOUNT  OR TCS AMOUNT                                            
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_scgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_scamt,0) >0  AND (@v_scgl IS NOT NULL AND @v_scgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+     BEGIN                                              
+  IF @v_cnt=0                                              
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                       
+       VALUES(@v_divcode,@v_scgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_scamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+     SET credit = ISNULL(credit, 0) + ISNULL(@v_scamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_scgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END              
+  -- TCS AMOUNT                                            
+                                                    
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_scgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_tcsamt,0) >0  AND (@v_tcsgl IS NOT NULL AND @v_tcsgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+     BEGIN                                              
+  IF @v_cnt=0                                              
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_tcsgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_tcsamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+     SET credit = ISNULL(credit, 0) + ISNULL(@v_tcsamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_tcsgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                                        
+  -- it AMOUNT                                            
+                                             
+                          
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_itgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                      
+                                              
+IF ISNULL(@v_itamt,0) >0  AND (@v_itgl IS NOT NULL AND @v_itgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+     BEGIN                                              
+  IF @v_cnt=0                                              
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                 
+       VALUES(@v_divcode,@v_itgl,@v_invno,@v_invdt,2,@v_invtc,                        
+          'Sales Invoice',ISNULL(@v_itamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_itamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_itgl AND                                        
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                              
+   END                                        
+  -- itSurcharge AMOUNT                                            
+    SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_itgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_itscamt,0) >0  AND (@v_itscgl IS NOT NULL AND @v_itscgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+     BEGIN                                              
+  IF @v_cnt=0                                              
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_itscgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_itscamt,0),'SA')                                              
+    ELSE                                              
+         UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_itscamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_itscgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                                        
+  -- HSCess                                           
+                          
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_hscessamt,0) >0  AND (@v_hscessgl IS NOT NULL AND @v_hscessgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+     BEGIN                                              
+  IF @v_cnt=0                                              
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_hscessgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_hscessamt,0),'SA')                                              
+    ELSE                                              
+  UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_hscessamt, 0)            
+          WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                                        
+  -- Edu Cess                                            
+                             
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_edcessamt,0) >0  AND (@v_edcessgl IS NOT NULL AND @v_edcessgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+     BEGIN                                              
+  IF @v_cnt=0                                              
+INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_edcessgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_edcessamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_edcessamt, 0)                          
+          WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                                        
+  -- Edu Cess  on tcs                                          
+                          
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                                          
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_edtcsamt,0) >0  AND (@v_edtcsgl IS NOT NULL AND @v_edtcsgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                                              
+     BEGIN                                              
+  IF @v_cnt=0                                              
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                           
+       VALUES(@v_divcode,@v_edtcsgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_edtcsamt,0),'SA')    
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_edtcsamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                                        
+                      
+                      
+                  
+                      
+  -- HS Cess  on TCS                      
+                      
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_HStcsgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+IF ISNULL(@v_hstcsamt,0) >0  AND (@v_hstcsgl IS NOT NULL AND @v_hstcsgl <> '' and (@taxtrnty='%' OR @taxtrnty='I'))                                        
+     BEGIN                                              
+  IF @v_cnt=0                                              
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+        narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_hstcsgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_hstcsamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_hstcsamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_hstcsgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                                        
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                                              
+--FREIGHT CHARGES                                              
+/*   SET @v_cnt = 0                         
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+   IF ISNULL(@v_ocamt,0) >0  AND (@v_freightgl IS NOT NULL AND @v_freightgl <> '')                                                
+   BEGIN                                              
+     if @v_cnt=0                                               
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+         narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_freightgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_ocamt,0),'SA')                                              
+    ELSE                 
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_ocamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                                  
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                    
+                                        
+                                        
+--FORWARDHANDLING  CHARGES                                              
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                     
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+   IF ISNULL(@v_hcamt,0) >0  AND (@v_hndgl IS NOT NULL AND @v_hndgl <> '')                                                
+   BEGIN                                              
+     if @v_cnt=0                                               
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                                              
+   VALUES(@v_divcode,@v_hndgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_hcamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_hcamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+   END                                                                                   
+                 
+--CHARITY                                              
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_charitygl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+                                              
+   IF ISNULL(@v_charity,0) >0  AND (@v_charitygl IS NOT NULL AND @v_charitygl <> '')                                                
+   BEGIN                                              
+    if @v_cnt=0                                               
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_charitygl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_charity,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_charity, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_charitygl AND                                              
+      vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                             
+   END                                              
+        */                              
+--CESS                                              
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                         
+   IF ISNULL(@v_cess,0) >0  AND (@v_cessgl IS NOT NULL AND @v_cessgl <> '')                                    
+   BEGIN                                              
+    if @v_cnt=0                                              
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_cessgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_cess,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn                                              
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_cess, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                                               
+    END                                 
+/*                                           
+--INSURANCE AMOUNT           
+                                             
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                         
+   WHERE divcode = @v_divcode AND glcode = @v_insgl AND                                              
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+         vocsno = 2 and trntype = 'SA'                                              
+IF ISNULL(@v_insamt,0) >0 AND (@v_insgl IS NOT NULL AND @v_insgl <> '')                                              
+   BEGIN                                              
+    if @v_cnt=0                                        
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+          narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_insgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+          'Sales Invoice',ISNULL(@v_insamt,0),'SA')                                              
+    ELSE                                              
+          UPDATE fa_cgtrn              SET credit = ISNULL(credit, 0) + ISNULL(@v_insamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_insgl AND                                              
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+          vocsno = 2 and trntype = 'SA'                        
+   END                                              
+           */            
+                                      
+-- ROUND-OFF                                              
+                                
+   IF (NOT ISNULL(@v_roff,0) =0 ) AND (@v_roffgl IS NOT NULL AND @v_roffgl <> '')                                               
+   BEGIN                              
+                                              
+   iF @v_roff >0                                               
+    BEGIN                                              
+   SET @v_cnt = 0                                              
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+   WHERE divcode = @v_divcode AND glcode = @v_roffgl AND  vocdt = @v_invdt           
+    AND tc = @v_invtc AND vocno = @v_invno AND  vocsno = 2 and trntype = 'SA'                                    
+    if @v_cnt=0                                              
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+       narration1,credit,trntype)                                              
+       VALUES(@v_divcode,@v_roffgl,@v_invno,@v_invdt,2,@v_invtc,                                              
+       'Sales Invoice',ISNULL(@v_roff,0),'SA')                                              
+    ELSE                                              
+     UPDATE fa_cgtrn                                              
+       SET credit = ISNULL(credit, 0) + ISNULL(@v_roff, 0)                                              
+       WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                                              
+       vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+      vocsno = 2 and trntype = 'SA'                       
+  END                                                    
+  ELSE               
+                                         
+       BEGIN               
+    SET @v_cnt = 0                                              
+    SELECT @v_cnt = COUNT(*) from fa_cgtrn                                              
+    WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                                              
+       vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND            
+       vocsno = 1 and trntype = 'SA'                  
+   IF @v_cnt=0                                              
+    INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                                              
+       narration1,debit,trntype)                                              
+    VALUES(@v_divcode,@v_roffgl,@v_invno,@v_invdt,1,@v_invtc,                                              
+       'Sales Invoice',ABS(ISNULL(@v_roff,0)),'SA')                                              
+   ELSE                                              
+    UPDATE fa_cgtrn                                              
+    SET debit = ISNULL(debit, 0) + ABS(ISNULL(@v_roff, 0))                                              
+    WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                                              
+    vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                                              
+    vocsno = 1 and trntype = 'SA'                                               
+  END                        
+ END                                              
+              
+                                         
+--INVOICE AMOUNT                                                     
+                                              
+                                              
+   BEGIN                                            
+       INSERT INTO fa_cstrn (divcode,slcode,vocdt,tc,vocno,vocsno,                                              
+        narration1,debit,trntype)                                              
+       VALUES(@v_divcode,@v_slcode,@v_invdt,@v_invtc,@v_invno,1,                                              
+          'Sales Invoice No.' + '    ' + cast(@v_invno as varchar),ISNULL(@v_invamt,0),'SA')                                              
+                            
+--TDS_TYPE                            
+SELECT @tdsrt=it_per,@eduper=edu_cessper,@hsper=cess_per,@itscper=sc_per FROM IG_SCRAPRATE WHERE FROM_YEARMON>=(select substring(convert(varchar,AYFDATE,112),1,6)  FROM SCRPYEAR)        
+AND TO_YEARMON<=(select substring(convert(varchar,AYLDATE,112),1,6)  FROM SCRPYEAR)                            
+                   
+SELECT @v_scrap=scraptype from fa_param                          
+                  
+ select  top 1  @v_tdsglcode=a.tds_gl_code  from fa_tds_tax_pert a , fa_TDS_GL b ,fa_slmas c, fa_param d                           
+ where c.slcode=@v_slcode and  a.tds_gl_code=b.tds_gl_code and  c.org_type=b.org_type and                           
+ d.scraptype =b.tds_type and a.eff_Date<=@v_invdt order by docno desc                          
+                          
+ /*                         
+ INSERT INTO FA_TDS(divcode,vocno,vocdt,slcode,tds_amount,tds_rate,tds_type,amount,tds_gl_code,edu_cess_per,hs_cess_per,tc,sc_per)                             
+ VALUES                  
+/*(@v_divcode,@v_invno,@v_invdt,@v_slcode,@v_scamt,@tdsrt,@v_scrap,isnull(@v_invamt,0),@v_tdsglcode,@eduper,@hsper,@v_invtc,@itscper)          */                  
+                  
+(@v_divcode,@v_invno,@v_invdt,@v_slcode,isnull(@v_tcsamt,0)+isnull(@v_edtcsamt,0)+isnull(@v_hstcsamt,0),1,@v_scrap,isnull(@v_invamt,0),@v_tdsglcode,2,1,@v_invtc,@itscper)                            
+*/            
+            
+            
+INSERT INTO FA_TCS(divcode,vocno,vocdt,slcode,tds_amount,tds_rate,tds_type,amount,tds_gl_code,edu_cess_per,hs_cess_per,tc,sc_per,TCS_AMT,EDU_AMT,HSC_AMT,TOTAMT)                             
+ VALUES                  
+/*(@v_divcode,@v_invno,@v_invdt,@v_slcode,@v_scamt,@tdsrt,@v_scrap,isnull(@v_invamt,0),@v_tdsglcode,@eduper,@hsper,@v_invtc,@itscper)          */                  
+                  
+(@v_divcode,@v_invno,@v_invdt,@v_slcode,isnull(@v_tcsamt,0)+isnull(@v_edtcsamt,0)+      
+isnull(@v_hstcsamt,0),1,@v_scrap,isnull(@v_invamt,0)-isnull(@v_tcsamt,0),@v_tdsglcode,2,1,@v_invtc,      
+@itscper,isnull(@v_tcsamt,0),isnull(@v_edtcsamt,0),isnull(@v_hstcsamt,0),      
+isnull(@v_invamt,0)      
+)                            
+            
+              
+INSERT INTO FA_TDS(divcode,vocno,vocdt,slcode,tds_amount,tds_rate,tds_type,amount,tds_gl_code,edu_cess_per,hs_cess_per,tc,sc_per,TCSAMT,SCAMT,CESS)  
+--,TOTAMT)                             
+ VALUES         
+(@v_divcode,@v_invno,@v_invdt,@v_slcode,isnull(@v_tcsamt,0)+isnull(@v_edtcsamt,0)+isnull(@v_hstcsamt,0),1,'04',isnull(@v_invamt,0)-isnull(@v_tcsamt,0),15,2,1,@v_invtc,@itscper,isnull(@v_tcsamt,0),0,        
+isnull(@v_edtcsamt,0)+isnull(@v_hstcsamt,0))  
+--,isnull(@v_invamt,0)  )                            
+        
+                      
+                                               
+     -- CONTROL A/C                                              
+                                                    
+       set @v_cnt = 0                                              
+                                                    
+       SELECT @v_cglcode = glcode  FROM fa_prty                                              
+       WHERE prtytyp = substring(@v_slcode,1,2)                                              
+                                              
+       SELECT @v_cnt = COUNT(*)  FROM fa_cgtrn                                              
+       WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                                              
+       vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                                              
+       vocsno = 1 AND trntype = 'AB'                    
+                                
+       IF @v_cnt > 0                                               
+          UPDATE fa_cgtrn                                              
+          SET debit = ISNULL(debit, 0) + ISNULL(@v_invamt, 0)                                              
+          WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                                              
+             vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                                              
+             vocsno = 1 AND trntype = 'AB'     
+              ELSE                             
+                                              
+                INSERT INTO fa_cgtrn                                              
+          (divcode,glcode,tc,vocno,vocdt,vocsno,trntype,narration1,debit)                                             
+          VALUES(@v_divcode,@v_cglcode,@v_abstc,@v_gvocno,@v_ldate,1,'AB',                                              
+          'Sales Summary',ISNULL(@v_invamt,0))                                              
+                                              
+  -- UPDATION OF ACCOUNTS RECEIVABLES TABLE                                              
+                                               
+       IF substring(@v_slcode,1,1) = 'C'                                               
+                    INSERT INTO fa_apdbt                                              
+              (divcode, slcode, trntype, tc, vocdt, vocno, vocsno, narr1,                                               
+              debit, balance)                         
+          VALUES(@v_divcode, @v_slcode, 'SA', @v_invtc, @v_invdt, @v_invno, 1,                                              
+  'Sales Invoice', @v_invamt, @v_invamt)                                              
+       ELSE                                              
+           IF substring(@v_slcode,1,1) = 'D'                                               
+                        INSERT INTO fa_arecm                                              
+                  (divcode, slcode, trntype, invtc, invdt, invno, invsno,                                              
+                  ordno, orddt, narr1, crdays, paymode, invamt, amtdue)                                              
+               VALUES(@v_divcode, @v_slcode,'SA', @v_invtc, @v_invdt, @v_invno,                        1,@v_invno, @v_invdt, 'Sales Invoice', @v_crdays, @v_paymode,                              
+                  @v_invamt, @v_invamt)                      
+    END                                          
+                                              
+ END                                              
+end 
+end
+
+go
+
+
+
+
+alter TRIGGER UPDSCRPHD ON IG_WINVHD FOR UPDATE AS                
+DECLARE                
+  @v_divcode VARCHAR(2),   @v_invtc   NUMERIC(2),    @v_invtype    varchar(2),                  
+  @v_invno   NUMERIC(6),   @v_invdt   DATETIME,      @v_slcode    VARCHAR(7),                
+  @v_ordno   NUMERIC(6),   @v_orddt   DATETIME,      @v_paymode   VARCHAR(2),                
+  @v_crdays  NUMERIC(3),   @v_taxcode VARCHAR(3),    @v_cglcode   VARCHAR(6),                
+  @v_salegl  VARCHAR(6),   @v_taxgl   VARCHAR(6),    @v_scgl      VARCHAR(6),                
+  @v_bedgl   VARCHAR(6),   @v_ocgl    VARCHAR(6),    @v_insgl     VARCHAR(6),                
+  @v_aedgl   varchar(6),   @v_cessgl  varchar(6),    @v_charitygl Varchar(6),                 
+  @v_freightgl varchar(6), @v_itgl   VARCHAR(6),   @v_itscgl      VARCHAR(6),        
+  @v_hscessgl varchar(6), @v_edcessgl   VARCHAR(6),   @v_tcsgl   VARCHAR(6),          
+  @v_edtcsgl   VARCHAR(6),   @v_hstcsgl   VARCHAR(6), @v_debit   NUMERIC(15,2), @v_credit    NUMERIC(15,2),                
+  @v_roffgl  VARCHAR(6),   @v_saleval DECIMAL(12,2), @v_bedamt    NUMERIC(9,2),                 
+  @v_taxamt  NUMERIC(9,2), @v_scamt   NUMERIC(7,2),  @v_ocamt   NUMERIC(7,2),                  
+  @v_insamt  NUMERIC(9,2), @v_roff    NUMERIC(3,2),  @v_invamt  DECIMAL(12,2),                
+  @v_charity numeric(9,2), @v_cess    numeric(9,2),  @v_aedamt numeric(10,2),                   
+  @v_cnt     NUMERIC,      @v_count   numeric,       @v_gvocno  NUMERIC(6),                
+  @v_ldate   DATETIME,     @v_abstc   numeric(2),    @saletrnty char(1),                
+  @taxtrnty  char(1),  @dutytrnty char(1),    @fa_link char(1),                
+  @v_area    varchar(4),@v_stflg  char(1), @V_FT CHAR(1),@v_hndgl varchar(6),              
+  @v_hcamt numeric(9,2),@tdsrt decimal(5,2), @eduper decimal(5,2),@hsper decimal(5,2),        
+  @itscper decimal(5,2),@v_itamt numeric(12,2),@v_itscamt  numeric(12,2),        
+  @v_hscessamt numeric(12,2), @v_edcessamt   numeric(12,2),   @v_tcsamt  numeric(12,2),          
+  @v_edtcsamt   numeric(12,2),   @v_hstcsamt   numeric(12,2),                           
+  @v_scrap varchar(3),@v_tdsglcode decimal(4,0)                
+,@faapp char(1)                
+
+
+
+select @faapp=isnull(salapp,'N') from fa_param                
+if @faapp='N'                
+BEGIN                                        
+
+
+                
+BEGIN                
+                
+    SELECT @v_abstc = fromjvtc  from FA_PARAM                
+    if @@rowcount = 0                
+    BEGIN                
+       set @v_abstc = 40 --30                
+       insert into fa_param(fromjvtc) values(40) --30                
+    END                 
+    else                
+       if @v_abstc is null                
+       BEGIN                
+          set @v_abstc = 40 --30                
+          update fa_param set fromjvtc = 40 --30                
+       END                 
+                
+   select @v_count = count(*) from fa_tcmas where tc = @v_abstc                
+   if @v_count = 0                 
+      insert into fa_tcmas(tc,tchead,tcabbr)                
+      values(@v_abstc,'General Journal','GJV')                
+                
+   SET @v_gvocno = 999999                
+                
+                
+  ------------------------------------------                
+--   DELETION USING  DELETED                
+  -------------------------------------------                
+                
+      SET @v_gvocno = 999999                  
+--select CR_DAYS from ig_invhd                   
+     SELECT @v_divcode = DIVCODE,     @v_invno   = CAST(substring(INVONO,3,8)AS NUMERIC),                               
+   @v_invdt   = INVDT,  @v_invtype= inv_type,                             
+   @v_slcode  = PARTY_CODE,                         
+   @v_crdays  = CREDIT_DAY,     @v_paymode = PAY_MODE,                              
+   @v_saleval = MATL_VALUE,                               
+   @v_taxamt  = TAX,     @v_scamt   = sc_amt,                              
+   @v_scamt   = SC_AMT,                              
+   @v_bedamt  = BED_AMT,     @v_aedamt  = AED_AMT, @v_cess = cess_amt,                             
+   @v_itamt =itamt ,   @v_itscamt=itscamt,          
+   @v_hscessamt =hs_cessamt,@v_edcessamt=edu_cessamt,   @v_tcsamt=tcs_amt,            
+   @v_edtcsamt=educess_tcsamt,   @v_hstcsamt=hscess_tcsamt,                             
+   @v_roff    = Roundoff,                                   
+   @v_invamt  = TOTALAMT, @v_area    =DESPATCH_TO                      
+   FROM DELETED                  
+   SELECT @fa_link= fa_link,@saletrnty=SALE_TRANSFER, @taxtrnty=TAX_TRANSFER, @dutytrnty=DUTY_TRANSFER from ig_param where divcode=@v_divcode                  
+   SELECT @V_FT = FA_TRANSFER FROM IG_INVTYPE WHERE DIVCODE = @V_DIVCODE AND INV_TYPE= @V_INVTYPE                  
+          
+            
+            
+IF @fa_link='Y' AND @V_FT = 'Y'                  
+BEGIN                  
+   SELECT @v_ldate = DATEADD(DAY,-1*DAY(DATEADD(MONTH,1,           
+                  @v_invdt)),DATEADD(MONTH,1,@v_invdt))                  
+                  
+   select @v_stflg=state_flag from ig_area a,ig_state b  where a.state_code=b.state_code and a.area_code=@v_area                  
+   IF @v_stflg='L'                    
+ BEGIN                  
+  SELECT  @v_invtc = tc_code,   @v_salegl=SALE_AC_L,        @v_taxgl=tax_ac,   @v_scgl=lsc_ac,                  
+     @v_cessgl=cess_ac_l,     @v_charitygl=charity_ac_l,  @v_bedgl=bed_ac_l, @v_aedgl=aed_ac_l,                  
+     @v_freightgl=freight_ac, @v_insgl=ins_ac, @v_roffgl=rndoff_ac, @v_itgl=itac, @v_itscgl=itscac,          
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,            
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                                         
+    FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@V_INVTYPE                 
+        END                   
+    ELSE                  
+ BEGIN                   
+  SELECT  @v_invtc = tc_code,      @v_salegl=SALE_AC_is,        @v_taxgl=cst_ac,    @v_scgl=lsc_ac,                  
+     @v_cessgl=cess_ac_is,    @v_charitygl=charity_ac_is,  @v_bedgl=bed_ac_is, @v_aedgl=aed_ac_is,                  
+     @v_freightgl=freight_ac, @v_insgl=ins_ac,             @v_roffgl=rndoff_ac, @v_itgl=itac, @v_itscgl=itscac,          
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,            
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                                        
+    FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@V_INVTYPE                 
+         END                  
+                  
+--PRODUCT VALUE                   
+--   IF (@v_salegl IS NOT NULL AND @v_salegl <> '' and @saletrnty='I')                   
+   BEGIN                  
+                  
+      SET @v_cnt = 0                  
+      SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+      WHERE divcode = @v_divcode AND glcode = @v_salegl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+                  
+      IF @v_cnt > 0                   
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_salegl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+      END                  
+                  
+---EXCISE AMOUNT                  
+--BED                  
+IF @DUTYTRNTY='I'                  
+BEGIN                     
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+    IF @v_cnt>0                    
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+--AED                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+ vocsno = 2 and trntype = 'SA'                  
+END                  
+--TAX AMOUNT                  
+IF (@taxtrnty='%' OR @taxtrnty='I')                  
+BEGIN                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+--SURCHARGE AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_scgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_scgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+END                
+                             
+--it AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_itgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_itgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+                
+--itsurc AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_itscgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_itscgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+                
+                                  
+--hscess AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+                
+          
+--Edu Cess AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+END            
+          
+--tcs gl AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_tcsgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_tcsgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+            
+--ed tcs gl AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+            
+--hs tcs gl AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn             
+   WHERE divcode = @v_divcode AND glcode = @v_hstcsgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_hstcsgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+            
+            
+--FREIGHT CHARGES                  
+/*   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                   
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+                
+                
+--FREIGHT & HANDLING CHARGES                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                  
+    vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   IF @v_cnt>0                   
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                
+                
+                   
+--CHARITY                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_charitygl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   if @v_cnt>0                   
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_charitygl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'    */               
+--CESS                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   if @v_cnt>0                  
+         DELETE fa_cgtrn                  
+         WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                   
+/*            
+--INSURANCE AMOUNT                  
+   SET @v_cnt = 0                  
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+   WHERE divcode = @v_divcode AND glcode = @v_insgl AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                  
+   if @v_cnt>0                  
+         DELETE fa_cgtrn                  
+  WHERE divcode = @v_divcode AND glcode = @v_insgl AND                  
+ vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND             
+         vocsno = 2 and trntype = 'SA'    */               
+-- ROUND-OFF                  
+     IF @v_roff >0                   
+       BEGIN                  
+     SET @v_cnt = 0                  
+  SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+     WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                  
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+           vocsno = 2 and trntype = 'SA'                  
+  if @v_cnt>0                  
+   DELETE fa_cgtrn                  
+           WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                  
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+           vocsno = 2 and trntype = 'SA'                   
+      END                        
+      ELSE                  
+      BEGIN                    
+     SET @v_cnt = 0                  
+  SELECT @v_cnt = COUNT(*) from fa_cgtrn                  
+     WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                  
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+           vocsno = 1 and trntype = 'SA'                  
+ IF @v_cnt>0                  
+   DELETE fa_cgtrn                  
+           WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                  
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+           vocsno = 1 and trntype = 'SA'                   
+ END          
+                  
+--INVOICE AMOUNT                  
+BEGIN                   
+     SET @v_cnt = 0                  
+     SELECT @v_cnt = COUNT(*) from fa_cstrn                  
+     WHERE divcode = @v_divcode AND slcode = @v_slcode AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 1 and trntype = 'SA'                  
+                  
+      IF @v_cnt > 0                   
+                  
+         DELETE FROM fa_cstrn                  
+         WHERE divcode = @v_divcode AND slcode = @v_slcode AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 1 and trntype = 'SA'                  
+                  
+      -------- fad tds                
+         sELECT @v_scrap=scraptype from fa_param          
+         select  top 1  @v_tdsglcode=a.tds_gl_code  from fa_tds_tax_pert a , fa_TDS_GL b ,fa_slmas c, fa_param d           
+ where c.slcode=@v_slcode and  a.tds_gl_code=b.tds_gl_code and  c.org_type=b.org_type and           
+ d.scraptype =b.tds_type and a.eff_Date<=@v_invdt order by docno desc          
+     SET @v_cnt = 0                  
+      SELECT @v_cnt = COUNT(*)  FROM fa_tds                  
+      WHERE divcode = @v_divcode AND vocno = @v_invno AND                  
+      vocdt = @v_invdt  AND slcode=@v_slcode and tds_amount=@v_SCamt and          
+      tds_type=@v_scrap and tds_gl_code=@v_tdsglcode          
+           
+      IF @v_cnt > 0                   
+          DELETE    FROM fa_tds                  
+                 WHERE divcode = @v_divcode AND vocno = @v_invno AND                  
+      vocdt = @v_invdt  AND slcode=@v_slcode and tds_amount=@v_SCamt and          
+      tds_type=@v_scrap and tds_gl_code=@v_tdsglcode           
+ -------- Control A/c                        
+      SELECT @v_cglcode = glcode  FROM fa_prty                  
+      WHERE prtytyp = substring(@v_slcode,1,2)                  
+                  
+      SET @v_cnt = 0                  
+                  
+      SELECT @v_cnt = COUNT(*)  FROM fa_cgtrn                  
+      WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                  
+      vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                  
+      vocsno = 1 AND trntype = 'AB'                  
+                  
+      IF @v_cnt > 0                   
+      BEGIN                  
+                  
+   SET @v_debit = 0                   
+   SET @v_credit =0                          
+         UPDATE fa_cgtrn                  
+         SET debit = ISNULL(debit, 0) - ISNULL(@v_invamt, 0)                  
+         WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                  
+            vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                  
+            vocsno = 1 AND trntype = 'AB'                  
+                  
+         SELECT @v_debit = ISNULL(debit,0), @v_credit = ISNULL(credit,0)                  
+         FROM fa_cgtrn                  
+    WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                  
+         vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                  
+         vocsno = 1 AND trntype = 'AB'                  
+                  
+         IF @v_debit = 0 and @v_credit =0                  
+                  
+            DELETE FROM fa_cgtrn                  
+            WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                  
+            vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                  
+            vocsno = 1 AND trntype = 'AB'                  
+                           
+      END                  
+                  
+      --- UPDATION OF ACCOUNTS RECEIVABLES TABLE                  
+                  
+      IF substring(@v_slcode,1,1) = 'C'                   
+      BEGIN                  
+                  
+         SET @v_cnt = 0                  
+                  
+         SELECT @v_cnt = COUNT(*)  FROM fa_apdbt                  
+         WHERE divcode = @v_divcode AND slcode = @v_slcode AND                  
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND    vocsno = 1 AND trntype = 'SA'                  
+                  
+         IF @v_cnt > 0                  
+                  
+            DELETE FROM fa_apdbt                  
+            WHERE divcode = @v_divcode AND slcode = @v_slcode AND                  
+            vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+            vocsno = 1 AND trntype = 'SA'                  
+                  
+      END                  
+      ELSE        
+         IF substring(@v_slcode,1,1) = 'D'                   
+         BEGIN                  
+                  
+            SET @v_cnt = 0                  
+                  
+            SELECT @v_cnt = COUNT(*)  FROM fa_arecm                  
+            WHERE divcode = @v_divcode AND slcode = @v_slcode AND                  
+            invdt = @v_invdt AND invtc = @v_invtc AND invno = @v_invno AND                  
+            invsno = 1 AND trntype = 'SA'                  
+                  
+            IF @v_cnt > 0                  
+                  
+               DELETE FROM fa_arecm                  
+               WHERE divcode = @v_divcode AND slcode = @v_slcode AND                  
+               invdt = @v_invdt AND invtc = @v_invtc AND invno = @v_invno AND                  
+               Invsno = 1 AND trntype = 'SA'                  
+                  
+         END                  
+   END        
+------------------------------------------                
+--   UPDATION USING INSERTED                
+  -------------------------------------------                
+   SET @v_gvocno = 999999                                                
+   SELECT @v_divcode = DIVCODE,     @v_invno   = CAST(substring(INVONO,3,8)AS NUMERIC),                             
+   @v_invdt   = INVDT,     @v_invtype= inv_type,                           
+   @v_slcode  = PARTY_CODE,                       
+   @v_crdays  = CREDIT_DAY,     @v_paymode = PAY_MODE,                            
+   @v_saleval = MATL_VALUE,                             
+   @v_taxamt  = TAX,     @v_scamt   = sc_amt,                            
+   @v_scamt   = SC_AMT,                            
+   @v_bedamt  = BED_AMT,     @v_aedamt  = AED_AMT, @v_cess = cess_amt,                           
+   @v_itamt =itamt ,   @v_itscamt=itscamt,        
+   @v_hscessamt =hs_cessamt,@v_edcessamt=edu_cessamt,   @v_tcsamt=tcs_amt,          
+   @v_edtcsamt=educess_tcsamt,   @v_hstcsamt=hscess_tcsamt,                           
+   @v_roff    = Roundoff,                                 
+   @v_invamt  = TOTALAMT, @v_area    =DESPATCH_TO                    
+   FROM INSERTED                                     
+SELECT @fa_link= fa_link,@saletrnty=SALE_TRANSFER, @taxtrnty=TAX_TRANSFER, @dutytrnty=DUTY_TRANSFER from  ig_param where divcode=@v_divcode                                      
+SELECT @V_FT = FA_TRANSFER FROM IG_INVTYPE WHERE DIVCODE = @V_DIVCODE AND INV_TYPE =@v_invtype                   
+                            
+IF @fa_link='Y'  AND @V_FT = 'Y'                            
+ BEGIN                            
+    SELECT @v_ldate = DATEADD(DAY,-1*DAY(DATEADD(MONTH,1,                            
+                   @v_invdt)),DATEADD(MONTH,1,@v_invdt))                            
+                            
+    select @v_stflg=state_flag from ig_area a,ig_state b  where a.state_code=b.state_code and a.area_code=@v_area                            
+    IF @v_stflg='L'                              
+  BEGIN                            
+   SELECT @v_invtc = tc_code,      @v_salegl=SALE_AC_L,        @v_taxgl=tax_ac,   @v_scgl=lsc_ac,                            
+      @v_cessgl=cess_ac_l,     @v_charitygl=charity_ac_l,  @v_bedgl=bed_ac_l, @v_aedgl=aed_ac_l,                            
+      @v_freightgl=freight_ac, @v_insgl=ins_ac,   @v_roffgl=rndoff_ac, @v_itgl=itac, @v_itscgl=itscac,        
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,          
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                              
+     FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@v_invtype                    
+          END                             
+     ELSE                            
+  BEGIN                             
+   SELECT  @v_invtc = tc_code,      @v_salegl=SALE_AC_is,        @v_taxgl=cst_ac,    @v_scgl=lsc_ac,                            
+      @v_cessgl=cess_ac_is,    @v_charitygl=charity_ac_is,  @v_bedgl=bed_ac_is, @v_aedgl=aed_ac_is,                            
+      @v_freightgl=freight_ac, @v_insgl=ins_ac,             @v_roffgl=rndoff_ac, @v_itgl=itac, @v_itscgl=itscac,        
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,          
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                                                  
+     FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@v_invtype                    
+  END                            
+                            
+--PRODUCT VALUE                             
+                            
+   IF (@v_salegl IS NOT NULL AND @v_salegl <> '' and @saletrnty='I')                             
+    BEGIN                            
+       SET @v_cnt = 0                            
+                            
+       SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+       WHERE divcode = @v_divcode AND glcode = @v_salegl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                            
+                    
+       IF @v_cnt > 0                             
+         UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_saleval, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_salegl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                            
+       ELSE                            
+          INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+             narration1,credit,trntype)                            
+          VALUES(@v_divcode,@v_salegl,@v_invno,@v_invdt,2,@v_invtc,                            
+             'Sales Invoice',ISNULL(@v_saleval,0),'SA')                            
+     END                            
+                            
+---EXCISE AMOUNT                            
+--BED                            
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                             
+   IF ISNULL(@v_bedamt,0) >0 AND (@v_bedgl IS NOT NULL and @v_bedgl <> '' and @dutytrnty='I')                            
+   BEGIN                            
+    IF @v_cnt=0                              
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_bedgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_bedamt,0),'SA')                            
+     ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_bedamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                            
+   END                            
+--AED                            
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+                            
+   IF ISNULL(@v_aedamt,0) >0 AND (@v_aedgl IS NOT NULL and @v_aedgl <> '' and @dutytrnty='I')                            
+   BEGIN       
+    IF @v_cnt=0                            
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_aedgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_aedamt,0),'SA')                            
+    ELSE                              
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_aedamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                            
+   END                            
+                            
+--TAX AMOUNT                            
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_taxamt,0) >0 AND (@v_taxgl IS NOT NULL and @v_taxgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+   BEGIN                            
+    IF @v_cnt=0                              
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+        VALUES(@v_divcode,@v_taxgl,@v_invno,@v_invdt,2,@v_invtc,                            
+       'Sales Invoice',ISNULL(@v_taxamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_taxamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                          
+   END                            
+--SURCHARGE AMOUNT  OR TCS AMOUNT                         
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_scgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_scamt,0) >0  AND (@v_scgl IS NOT NULL AND @v_scgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_scgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_scamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+     SET credit = ISNULL(credit, 0) + ISNULL(@v_scamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_scgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+  -- TCS AMOUNT                          
+                                  
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_scgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_tcsamt,0) >0  AND (@v_tcsgl IS NOT NULL AND @v_tcsgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_tcsgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_tcsamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+     SET credit = ISNULL(credit, 0) + ISNULL(@v_tcsamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_tcsgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+  -- it AMOUNT                          
+                   
+        
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_itgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_itamt,0) >0  AND (@v_itgl IS NOT NULL AND @v_itgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_itgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_itamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_itamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_itgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+  -- itSurcharge AMOUNT                          
+    SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_itgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_itscamt,0) >0  AND (@v_itscgl IS NOT NULL AND @v_itscgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_itscgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_itscamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_itscamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_itscgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                  
+         vocsno = 2 and trntype = 'SA'                             
+   END                      
+  -- HSCess                         
+              
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_hscessamt,0) >0  AND (@v_hscessgl IS NOT NULL AND @v_hscessgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_hscessgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_hscessamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_hscessamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND                            
+     vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+  -- Edu Cess                          
+           
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_edcessamt,0) >0  AND (@v_edcessgl IS NOT NULL AND @v_edcessgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_edcessgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_edcessamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_edcessamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND                            
+        vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+    
+  -- Edu Cess on tcs                         
+        
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_edtcsamt,0) >0  AND (@v_edtcsgl IS NOT NULL AND @v_edtcsgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_edtcsgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_edtcsamt,0),'SA')                
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_edtcsamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+    
+    
+    
+    
+  -- HS Cess on tcs                         
+        
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_hstcsgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+IF ISNULL(@v_hstcsamt,0) >0  AND (@v_hstcsgl IS NOT NULL AND @v_hstcsgl <> '' and (@taxtrnty='%'  OR @taxtrnty='I'))                            
+     BEGIN                            
+  IF @v_cnt=0                            
+     INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+        narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_hstcsgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_hstcsamt,0),'SA')                            
+    ELSE                          
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_hstcsamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_hstcsgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+                            
+--FREIGHT CHARGES                            
+/*   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+   IF ISNULL(@v_ocamt,0) >0  AND (@v_freightgl IS NOT NULL AND @v_freightgl <> '')                              
+   BEGIN                            
+     if @v_cnt=0                             
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_freightgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_ocamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_ocamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                      
+                      
+                      
+--FORWARDHANDLING  CHARGES                            
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                   
+         vocsno = 2 and trntype = 'SA'                            
+                            
+   IF ISNULL(@v_hcamt,0) >0  AND (@v_hndgl IS NOT NULL AND @v_hndgl <> '')                              
+   BEGIN                            
+     if @v_cnt=0                             
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_hndgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_hcamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_hcamt, 0)                            
+   WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                               
+                                
+                            
+--CHARITY                            
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_charitygl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+                            
+   IF ISNULL(@v_charity,0) >0  AND (@v_charitygl IS NOT NULL AND @v_charitygl <> '')                              
+   BEGIN                            
+    if @v_cnt=0                             
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_charitygl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_charity,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_charity, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_charitygl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                            
+        */            
+--CESS                            
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                       
+   IF ISNULL(@v_cess,0) >0  AND (@v_cessgl IS NOT NULL AND @v_cessgl <> '')                              
+   BEGIN                            
+    if @v_cnt=0                            
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_cessgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_cess,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn                            
+          SET credit = ISNULL(credit, 0) + ISNULL(@v_cess, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+    END               
+/*                         
+--INSURANCE AMOUNT                            
+   SET @v_cnt = 0                            
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+   WHERE divcode = @v_divcode AND glcode = @v_insgl AND                            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+         vocsno = 2 and trntype = 'SA'                            
+IF ISNULL(@v_insamt,0) >0 AND (@v_insgl IS NOT NULL AND @v_insgl <> '')                            
+   BEGIN                            
+    if @v_cnt=0                            
+       INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+          narration1,credit,trntype)                            
+       VALUES(@v_divcode,@v_insgl,@v_invno,@v_invdt,2,@v_invtc,                            
+          'Sales Invoice',ISNULL(@v_insamt,0),'SA')                            
+    ELSE                            
+          UPDATE fa_cgtrn              SET credit = ISNULL(credit, 0) + ISNULL(@v_insamt, 0)                            
+WHERE divcode = @v_divcode AND glcode = @v_insgl AND                            
+          vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+   END                            
+                               
+-- ROUND-OFF                            
+                            
+   IF (NOT ISNULL(@v_roff,0) =0 ) AND (@v_roffgl IS NOT NULL AND @v_roffgl <> '')                             
+   BEGIN                            
+                            
+      IF @v_roff >0                             
+        BEGIN                            
+     SET @v_cnt = 0                            
+  SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+     WHERE divcode = @v_divcode AND glcode = @v_roffgl AND              vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND     
+           vocsno = 2 and trntype = 'SA'                            
+  if @v_cnt=0                            
+           INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+              narration1,credit,trntype)                            
+           VALUES(@v_divcode,@v_roffgl,@v_invno,@v_invdt,2,@v_invtc,                            
+              'Sales Invoice',ISNULL(@v_roff,0),'SA')                            
+  ELSE                            
+   UPDATE fa_cgtrn                            
+           SET credit = ISNULL(credit, 0) + ISNULL(@v_roff, 0)                            
+           WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                            
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+          vocsno = 2 and trntype = 'SA'                             
+             END            
+      ELSE                            
+       BEGIN                              
+     SET @v_cnt = 0                            
+  SELECT @v_cnt = COUNT(*) from fa_cgtrn                            
+     WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                            
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+           vocsno = 1 and trntype = 'SA'                            
+  IF @v_cnt=0                            
+            INSERT INTO fa_cgtrn (divcode,glcode,vocno,vocdt,vocsno,tc,                            
+               narration1,debit,trntype)                            
+            VALUES(@v_divcode,@v_roffgl,@v_invno,@v_invdt,1,@v_invtc,                            
+               'Sales Invoice',ABS(ISNULL(@v_roff,0)),'SA')                            
+    ELSE                            
+   UPDATE fa_cgtrn                            
+            SET debit = ISNULL(debit, 0) + ABS(ISNULL(@v_roff, 0))                            
+            WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                            
+            vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                            
+            vocsno = 1 and trntype = 'SA'                             
+                   END                            
+ END                            
+*/                            
+--INVOICE AMOUNT                                   
+                            
+                            
+   BEGIN                          
+       INSERT INTO fa_cstrn (divcode,slcode,vocdt,tc,vocno,vocsno,                            
+        narration1,debit,trntype)                            
+       VALUES(@v_divcode,@v_slcode,@v_invdt,@v_invtc,@v_invno,1,                            
+          'Sales Invoice No.' + '    ' + cast(@v_invno as varchar),ISNULL(@v_invamt,0),'SA')                            
+          
+--TDS_TYPE          
+ SELECT @tdsrt=it_per,@eduper=edu_cessper,@hsper=cess_per,@itscper=sc_per FROM IG_SCRAPRATE WHERE FROM_YEARMON>=(select substring(convert(varchar,AYFDATE,112),1,6)  FROM SCRPYEAR)          
+ AND TO_YEARMON<=(select substring(convert(varchar,AYLDATE,112),1,6)  FROM SCRPYEAR)          
+ SELECT @v_scrap=scraptype from fa_param        
+ select  top 1  @v_tdsglcode=a.tds_gl_code  from fa_tds_tax_pert a , fa_TDS_GL b ,fa_slmas c, fa_param d         
+ where c.slcode=@v_slcode and  a.tds_gl_code=b.tds_gl_code and  c.org_type=b.org_type and         
+ d.scraptype =b.tds_type and a.eff_Date<=@v_invdt order by docno desc        
+        
+ INSERT INTO FA_TDS(divcode,vocno,vocdt,slcode,tds_amount,tds_rate,tds_type,amount,tds_gl_code,edu_cess_per,hs_cess_per,tc,sc_per)           
+ VALUES(@v_divcode,@v_invno,@v_invdt,@v_slcode,@v_scamt,@tdsrt,@v_scrap,isnull(@v_invamt,0),@v_tdsglcode,@eduper,@hsper,@v_invtc,@itscper)          
+          
+                             
+     -- CONTROL A/C                            
+                                  
+       set @v_cnt = 0                            
+                                  
+       SELECT @v_cglcode = glcode  FROM fa_prty                            
+       WHERE prtytyp = substring(@v_slcode,1,2)                            
+            
+       SELECT @v_cnt = COUNT(*)  FROM fa_cgtrn                            
+       WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                            
+       vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                            
+       vocsno = 1 AND trntype = 'AB'                            
+                            
+       IF @v_cnt > 0                             
+          UPDATE fa_cgtrn                            
+          SET debit = ISNULL(debit, 0) + ISNULL(@v_invamt, 0)                            
+          WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                            
+             vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                            
+             vocsno = 1 AND trntype = 'AB'                            
+              ELSE                            
+                            
+                INSERT INTO fa_cgtrn                            
+          (divcode,glcode,tc,vocno,vocdt,vocsno,trntype,narration1,debit)                           
+          VALUES(@v_divcode,@v_cglcode,@v_abstc,@v_gvocno,@v_ldate,1,'AB',                            
+          'Sales Summary',ISNULL(@v_invamt,0))                            
+                            
+  -- UPDATION OF ACCOUNTS RECEIVABLES TABLE                            
+                             
+       IF substring(@v_slcode,1,1) = 'C'                             
+                    INSERT INTO fa_apdbt                            
+              (divcode, slcode, trntype, tc, vocdt, vocno, vocsno, narr1,                             
+              debit, balance)                            
+          VALUES(@v_divcode, @v_slcode, 'SA', @v_invtc, @v_invdt, @v_invno, 1,                            
+              'Sales Invoice', @v_invamt, @v_invamt)                            
+       ELSE                            
+           IF substring(@v_slcode,1,1) = 'D'                             
+                        INSERT INTO fa_arecm                            
+                  (divcode, slcode, trntype, invtc, invdt, invno, invsno,                            
+       ordno, orddt, narr1, crdays, paymode, invamt, amtdue)                            
+               VALUES(@v_divcode, @v_slcode,'SA', @v_invtc, @v_invdt, @v_invno,                            
+                  1,@v_invno, @v_invdt, 'Sales Invoice', @v_crdays, @v_paymode,                            
+                  @v_invamt, @v_invamt)                            
+    END                            
+                            
+ END                            
+end 
+    
+end    
+      
+      
+      
+
+go
+
+
+alter TRIGGER DELSCRPHD ON IG_WINVHD FOR DELETE AS                    
+DECLARE                    
+  @v_divcode VARCHAR(2),   @v_invtc   NUMERIC(2),    @V_INVTYPE    varchar(2),                      
+  @v_invno   NUMERIC(6),   @v_invdt   DATETIME,      @v_slcode    VARCHAR(7),                    
+  @v_ordno   NUMERIC(6),   @v_orddt   DATETIME,      @v_paymode   VARCHAR(2),                    
+  @v_crdays  NUMERIC(3),   @v_taxcode VARCHAR(3),    @v_cglcode   VARCHAR(6),                    
+  @v_salegl  VARCHAR(6),   @v_taxgl   VARCHAR(6),    @v_scgl      VARCHAR(6),                    
+  @v_bedgl   VARCHAR(6),   @v_ocgl    VARCHAR(6),    @v_insgl     VARCHAR(6),                    
+  @v_aedgl   varchar(6),   @v_cessgl  varchar(6),    @v_charitygl Varchar(6),                     
+  @v_freightgl varchar(6),@v_itgl   VARCHAR(6),   @v_itscgl      VARCHAR(6),            
+  @v_hscessgl varchar(6), @v_edcessgl   VARCHAR(6),   @v_tcsgl   VARCHAR(6),              
+  @v_edtcsgl   VARCHAR(6),   @v_hstcsgl   VARCHAR(6),   @v_debit   NUMERIC(15,2), @v_credit    NUMERIC(15,2),                    
+  @v_roffgl  VARCHAR(6),   @v_saleval DECIMAL(12,2), @v_bedamt    NUMERIC(9,2),                     
+  @v_taxamt  NUMERIC(9,2), @v_scamt   NUMERIC(7,2),  @v_ocamt   NUMERIC(7,2),                      
+  @v_insamt  NUMERIC(9,2), @v_roff    NUMERIC(3,2),  @v_invamt  DECIMAL(12,2),                    
+  @v_charity numeric(9,2), @v_cess    numeric(9,2),  @v_aedamt numeric(10,2),                       
+  @v_cnt     NUMERIC,      @v_count   numeric,       @v_gvocno  NUMERIC(6),                    
+  @v_ldate   DATETIME,     @v_abstc   numeric(2),    @saletrnty char(1),                    
+  @taxtrnty  char(1),    @dutytrnty char(1),       @fa_link char(1),                    
+  @v_area    varchar(4),   @v_stflg  char(1), @V_FT CHAR(1),@v_hndgl varchar(6),                  
+  @v_hcamt numeric(9,2), @v_itamt   numeric(12,2),   @v_itscamt      numeric(12,2),            
+  @v_hscessamt numeric(12,2), @v_edcessamt   numeric(12,2),   @v_tcsamt  numeric(12,2),              
+  @v_edtcsamt   numeric(12,2),   @v_hstcsamt   numeric(12,2),                               
+   @v_scrap varchar(3),@v_tdsglcode decimal(4,0)                    
+,@faapp char(1)            
+
+select @faapp=isnull(salapp,'N') from fa_param            
+if @faapp='N'            
+                    
+BEGIN                    
+                    
+    SELECT @v_abstc = fromjvtc  from FA_PARAM                    
+    if @@rowcount = 0                    
+    BEGIN                    
+       set @v_abstc = 40 --30                    
+       insert into fa_param(fromjvtc) values(40)            --30        
+    END                     
+    else                    
+       if @v_abstc is null                    
+       BEGIN                    
+          set @v_abstc = 40 --30                    
+          update fa_param set fromjvtc = 40 --30                    
+       END                     
+                    
+   select @v_count = count(*) from fa_tcmas where tc = @v_abstc                    
+   if @v_count = 0                     
+      insert into fa_tcmas(tc,tchead,tcabbr)                    
+      values(@v_abstc,'General Journal','GJV')                    
+                    
+   SET @v_gvocno = 999999                    
+--select CR_DAYS from ig_invhd                     
+     SELECT @v_divcode = DIVCODE,     @v_invno   = CAST(substring(INVONO,3,8)AS NUMERIC),                                 
+   @v_invdt   = INVDT,  @v_invtype= inv_type,                               
+   @v_slcode  = PARTY_CODE,                           
+   @v_crdays  = CREDIT_DAY,     @v_paymode = PAY_MODE,                                
+   @v_saleval = MATL_VALUE,                                 
+   @v_taxamt  = TAX,     @v_scamt   = sc_amt,                                
+   @v_scamt   = SC_AMT,                                
+   @v_bedamt  = BED_AMT,     @v_aedamt  = AED_AMT, @v_cess = cess_amt,                               
+   @v_itamt =itamt ,   @v_itscamt=itscamt,            
+   @v_hscessamt =hs_cessamt,@v_edcessamt=edu_cessamt,   @v_tcsamt=tcs_amt,              
+   @v_edtcsamt=educess_tcsamt,   @v_hstcsamt=hscess_tcsamt,                               
+   @v_roff    = Roundoff,                  
+   @v_invamt  = TOTALAMT, @v_area    =DESPATCH_TO                        
+   FROM DELETED                    
+SELECT @fa_link= fa_link,@saletrnty=SALE_TRANSFER, @taxtrnty=TAX_TRANSFER, @dutytrnty=DUTY_TRANSFER from ig_param where divcode=@v_divcode                    
+   SELECT @V_FT = FA_TRANSFER FROM IG_INVTYPE WHERE DIVCODE = @V_DIVCODE AND INV_TYPE= @V_INVTYPE                    
+          
+              
+              
+IF @fa_link='Y' AND @V_FT = 'Y'                    
+BEGIN                    
+   SELECT @v_ldate = DATEADD(DAY,-1*DAY(DATEADD(MONTH,1,             
+                  @v_invdt)),DATEADD(MONTH,1,@v_invdt))                    
+                    
+   select @v_stflg=state_flag from ig_area a,ig_state b  where a.state_code=b.state_code and a.area_code=@v_area                    
+   IF @v_stflg='L'                      
+ BEGIN                    
+  SELECT  @v_invtc = tc_code,   @v_salegl=SALE_AC_L,        @v_taxgl=tax_ac,   @v_scgl=lsc_ac,                    
+     @v_cessgl=cess_ac_l,     @v_charitygl=charity_ac_l,  @v_bedgl=bed_ac_l, @v_aedgl=aed_ac_l,                    
+     @v_freightgl=freight_ac, @v_insgl=ins_ac, @v_roffgl=rndoff_ac, @v_itgl=itac, @v_itscgl=itscac,            
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,              
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                                           
+    FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@V_INVTYPE                   
+        END                     
+    ELSE                    
+ BEGIN                     
+  SELECT  @v_invtc = tc_code,      @v_salegl=SALE_AC_is,        @v_taxgl=cst_ac,    @v_scgl=lsc_ac,                    
+     @v_cessgl=cess_ac_is,    @v_charitygl=charity_ac_is,  @v_bedgl=bed_ac_is, @v_aedgl=aed_ac_is,                    
+     @v_freightgl=freight_ac, @v_insgl=ins_ac,             @v_roffgl=rndoff_ac, @v_itgl=itac, @v_itscgl=itscac,            
+      @v_hscessgl =hscess_AC, @v_edcessgl=educess_AC,@v_tcsgl=tcs_AC,              
+      @v_edtcsgl=EConTCSAC, @v_hstcsgl=HSONTCSAC                                          
+    FROM ig_invtype WHERE divcode = @v_divcode and inv_type=@V_INVTYPE                   
+         END                    
+                    
+--PRODUCT VALUE                     
+--   IF (@v_salegl IS NOT NULL AND @v_salegl <> '' and @saletrnty='I')                     
+   BEGIN                    
+                    
+      SET @v_cnt = 0                    
+      SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+      WHERE divcode = @v_divcode AND glcode = @v_salegl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+                    
+      IF @v_cnt > 0                     
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_salegl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+      END                    
+                    
+---EXCISE AMOUNT                    
+--BED                    
+IF @DUTYTRNTY='I'                    
+BEGIN                       
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+    IF @v_cnt>0                      
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_bedgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+--AED                       SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_aedgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+END                    
+--TAX AMOUNT                    
+IF (@taxtrnty='%' OR @taxtrnty='I')                    
+BEGIN                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                      
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_taxgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+--SURCHARGE AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_scgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_scgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+END                  
+                               
+--it AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_itgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_itgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+                  
+--itsurc AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_itscgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_itscgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+                  
+                                    
+--hscess AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_hscessgl AND        
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+                  
+            
+--Edu Cess AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND               
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_edcessgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+END              
+            
+--tcs gl AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_tcsgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_tcsgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+              
+--ed tcs gl AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_edtcsgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+              
+--hs tcs gl AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn               
+   WHERE divcode = @v_divcode AND glcode = @v_hstcsgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_hstcsgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+              
+              
+--FREIGHT CHARGES                    
+/*   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                     
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_freightgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+                  
+                  
+--FREIGHT & HANDLING CHARGES                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                    
+    vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   IF @v_cnt>0                     
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_hndgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                  
+                  
+                     
+--CHARITY                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_charitygl AND            
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   if @v_cnt>0                     
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_charitygl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'    */                 
+--CESS                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+  WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   if @v_cnt>0                    
+         DELETE fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_cessgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                     
+/*              
+--INSURANCE AMOUNT                    
+   SET @v_cnt = 0                    
+   SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+   WHERE divcode = @v_divcode AND glcode = @v_insgl AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'                    
+   if @v_cnt>0                    
+         DELETE fa_cgtrn                    
+  WHERE divcode = @v_divcode AND glcode = @v_insgl AND                    
+ vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 2 and trntype = 'SA'    */                 
+-- ROUND-OFF                    
+     IF @v_roff >0                     
+       BEGIN                    
+     SET @v_cnt = 0                    
+  SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+     WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                    
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+           vocsno = 2 and trntype = 'SA'                    
+  if @v_cnt>0                    
+   DELETE fa_cgtrn                    
+           WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                    
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+           vocsno = 2 and trntype = 'SA'                     
+      END                          
+      ELSE                    
+      BEGIN                      
+     SET @v_cnt = 0                    
+  SELECT @v_cnt = COUNT(*) from fa_cgtrn                    
+     WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                    
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+           vocsno = 1 and trntype = 'SA'                    
+ IF @v_cnt>0                    
+   DELETE fa_cgtrn                    
+           WHERE divcode = @v_divcode AND glcode = @v_roffgl AND                    
+           vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+           vocsno = 1 and trntype = 'SA'                     
+ END            
+                    
+--INVOICE AMOUNT                    
+BEGIN                     
+     SET @v_cnt = 0                    
+     SELECT @v_cnt = COUNT(*) from fa_cstrn                    
+     WHERE divcode = @v_divcode AND slcode = @v_slcode AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 1 and trntype = 'SA'                    
+                    
+      IF @v_cnt > 0                     
+                    
+         DELETE FROM fa_cstrn                    
+         WHERE divcode = @v_divcode AND slcode = @v_slcode AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+         vocsno = 1 and trntype = 'SA'                    
+      
+     DELETE    FROM fa_tcs                    
+     WHERE divcode = @v_divcode AND vocno = @v_invno AND              
+      vocdt = @v_invdt  AND slcode=@v_slcode and tds_type='04'    
+      
+     DELETE    FROM fa_tDS                    
+     WHERE divcode = @v_divcode AND vocno = @v_invno AND              
+      vocdt = @v_invdt  AND slcode=@v_slcode and tds_type='04'    
+  
+      
+/*      
+      -------- fad tds                  
+         sELECT @v_scrap=scraptype from fa_param            
+         select  top 1  @v_tdsglcode=a.tds_gl_code  from fa_tds_tax_pert a , fa_TDS_GL b ,fa_slmas c, fa_param d             
+ where c.slcode=@v_slcode and  a.tds_gl_code=b.tds_gl_code and  c.org_type=b.org_type and             
+ d.scraptype =b.tds_type and a.eff_Date<=@v_invdt order by docno desc            
+     SET @v_cnt = 0                    
+      SELECT @v_cnt = COUNT(*)  FROM fa_tcs                    
+      WHERE divcode = @v_divcode AND vocno = @v_invno AND                    
+      vocdt = @v_invdt  AND slcode=@v_slcode and tds_amount=@v_SCamt and            
+      tds_type=@v_scrap and tds_gl_code=@v_tdsglcode            
+             
+      IF @v_cnt > 0                     
+          DELETE    FROM fa_tcs                    
+     WHERE divcode = @v_divcode AND vocno = @v_invno AND                    
+      vocdt = @v_invdt  AND slcode=@v_slcode and tds_amount=@v_SCamt and            
+      tds_type=@v_scrap and tds_gl_code=@v_tdsglcode             
+      
+  */    
+      
+      
+ -------- Control A/c                          
+      SELECT @v_cglcode = glcode  FROM fa_prty                    
+      WHERE prtytyp = substring(@v_slcode,1,2)                    
+                    
+      SET @v_cnt = 0                    
+                    
+      SELECT @v_cnt = COUNT(*)  FROM fa_cgtrn                    
+      WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                    
+      vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                    
+      vocsno = 1 AND trntype = 'AB'                    
+                    
+      IF @v_cnt > 0                     
+      BEGIN                    
+                    
+   SET @v_debit = 0                     
+   SET @v_credit =0                            
+         UPDATE fa_cgtrn                    
+         SET debit = ISNULL(debit, 0) - ISNULL(@v_invamt, 0)                    
+         WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                    
+            vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                    
+            vocsno = 1 AND trntype = 'AB'                    
+                    
+         SELECT @v_debit = ISNULL(debit,0), @v_credit = ISNULL(credit,0)                    
+         FROM fa_cgtrn                    
+         WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                    
+         vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                    
+         vocsno = 1 AND trntype = 'AB'                  
+                    
+         IF @v_debit = 0 and @v_credit =0                    
+                    
+            DELETE FROM fa_cgtrn                    
+            WHERE divcode = @v_divcode AND glcode = @v_cglcode AND                    
+            vocdt = @v_ldate AND tc = @v_abstc AND vocno = @v_gvocno AND                    
+            vocsno = 1 AND trntype = 'AB'                    
+                             
+      END                    
+                    
+--- UPDATION OF ACCOUNTS RECEIVABLES TABLE                    
+                    
+      IF substring(@v_slcode,1,1) = 'C'                     
+      BEGIN                    
+                    
+         SET @v_cnt = 0                    
+                    
+         SELECT @v_cnt = COUNT(*)  FROM fa_apdbt                    
+         WHERE divcode = @v_divcode AND slcode = @v_slcode AND                    
+         vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                   vocsno = 1 AND trntype = 'SA'                    
+                    
+         IF @v_cnt > 0                    
+                    
+            DELETE FROM fa_apdbt                    
+            WHERE divcode = @v_divcode AND slcode = @v_slcode AND                    
+            vocdt = @v_invdt AND tc = @v_invtc AND vocno = @v_invno AND                    
+            vocsno = 1 AND trntype = 'SA'                    
+                    
+      END                    
+      ELSE                    
+         IF substring(@v_slcode,1,1) = 'D'                     
+         BEGIN                    
+                    
+            SET @v_cnt = 0                    
+                    
+            SELECT @v_cnt = COUNT(*)  FROM fa_arecm                    
+            WHERE divcode = @v_divcode AND slcode = @v_slcode AND                    
+            invdt = @v_invdt AND invtc = @v_invtc AND invno = @v_invno AND                    
+            invsno = 1 AND trntype = 'SA'                    
+                    
+            IF @v_cnt > 0                    
+                    
+               DELETE FROM fa_arecm                    
+               WHERE divcode = @v_divcode AND slcode = @v_slcode AND                    
+               invdt = @v_invdt AND invtc = @v_invtc AND invno = @v_invno AND                    
+               Invsno = 1 AND trntype = 'SA'                    
+                    
+         END                    
+   END                    
+  END 

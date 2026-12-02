@@ -1,0 +1,459 @@
+/* Spinrise shell look (values read from the running Spinrise app, 26-Nov-2026). */
+
+.spr-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---------- Sidebar ---------- */
+
+.spr-sider.ant-layout-sider {
+  background: #071a3a;
+  box-shadow: 2px 0 12px rgba(14, 13, 13, 0.18);
+  z-index: 2;
+}
+
+.spr-sider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.spr-brand {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.spr-sider.ant-layout-sider-collapsed .spr-brand {
+  justify-content: center;
+  padding: 0;
+}
+
+.spr-brand-logo {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 5px;
+  background: #ffffff;
+}
+
+.spr-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.spr-brand-title {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.32px;
+}
+
+.spr-brand-subtitle {
+  color: #93c5fd;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+/* Menu search */
+.spr-search {
+  flex-shrink: 0;
+  padding: 10px 12px 4px;
+}
+
+/* antd 6 wraps the custom input in an outlined Select; keep only the input's own look. */
+.spr-search .ant-select,
+.spr-search .ant-select-outlined,
+.spr-search .ant-select-content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.spr-search .ant-input-affix-wrapper {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.spr-search .ant-input-affix-wrapper:hover,
+.spr-search .ant-input-affix-wrapper-focused {
+  border-color: rgba(147, 197, 253, 0.55);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.spr-search .ant-input {
+  background: transparent;
+  color: #ffffff;
+}
+
+.spr-search .ant-input::placeholder,
+.spr-search .ant-input-prefix {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.spr-search-kbd {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 16px;
+}
+
+.spr-search-empty {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* Menu */
+.spr-nav-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.spinrise-nav.ant-menu {
+  background: transparent;
+  border-inline-end: none;
+  padding: 4px 0;
+}
+
+.spinrise-nav .ant-menu-sub.ant-menu-inline {
+  background: transparent;
+}
+
+.spinrise-nav .ant-menu-item,
+.spinrise-nav .ant-menu-submenu-title {
+  height: auto;
+  min-height: 40px;
+  line-height: 1.35;
+  margin: 5px 10px;
+  width: calc(100% - 20px);
+  border-radius: 9px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  display: flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 13px;
+}
+
+.spinrise-nav .ant-menu-submenu-title {
+  font-weight: 600;
+}
+
+.spinrise-nav .ant-menu-item .anticon,
+.spinrise-nav .ant-menu-submenu-title .anticon {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.spinrise-nav .ant-menu-item:not(.ant-menu-item-disabled):hover,
+.spinrise-nav .ant-menu-submenu-title:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+.spinrise-nav .ant-menu-item-disabled,
+.spinrise-nav .ant-menu-item-disabled .anticon {
+  color: rgba(255, 255, 255, 0.38) !important;
+}
+
+.spinrise-nav.ant-menu-dark .ant-menu-item-selected {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.85), rgba(79, 70, 229, 0.65));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(96, 165, 250, 0.25), 0 4px 14px rgba(37, 99, 235, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.spinrise-nav.ant-menu-dark .ant-menu-item-selected .anticon {
+  color: #ffffff;
+}
+
+.spinrise-nav .ant-menu-submenu-arrow {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.spinrise-nav.ant-menu-inline-collapsed .ant-menu-item,
+.spinrise-nav.ant-menu-inline-collapsed .ant-menu-submenu-title {
+  width: 44px;
+  margin: 5px auto;
+  padding-inline: 0 !important;
+  justify-content: center;
+}
+
+.spr-nav-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.spr-nav-status-error {
+  color: #fca5a5;
+}
+
+.spr-nav-status button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #93c5fd;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 12px;
+}
+
+/* User card */
+.spr-user {
+  flex-shrink: 0;
+  padding: 8px 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.spr-user-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.043);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  text-align: left;
+}
+
+.spr-sider.ant-layout-sider-collapsed .spr-user-card {
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.spr-user-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.spr-user-avatar {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spr-user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.spr-user-name {
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.spr-user-div {
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spr-user-chevron {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+}
+
+/* ---------- Header ---------- */
+
+.spr-main {
+  min-width: 0;
+}
+
+.spr-header.ant-layout-header {
+  height: 48px;
+  line-height: normal;
+  padding: 0 10px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8e8e8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.spr-header-left,
+.spr-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spr-company-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.spr-company-initial {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #e6f1fb;
+  color: #185fa5;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spr-company-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f2547;
+}
+
+.spr-header-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 12px 0 0;
+  margin-right: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.spr-header-dates .anticon {
+  color: #185fa5;
+  font-size: 11px;
+}
+
+.spr-header-dates strong {
+  color: #185fa5;
+  font-size: 12px;
+  margin-left: 2px;
+}
+
+.spr-header-lang {
+  font-weight: 600;
+}
+
+.spr-header-caret {
+  font-size: 10px;
+  color: #9aa5b1;
+}
+
+.spr-header-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px 3px 3px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.spr-header-user:hover {
+  background: #f3f5f9;
+}
+
+.spr-header-avatar.ant-avatar {
+  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  font-weight: 700;
+}
+
+.spr-header-user-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+
+.spr-header-user-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.spr-header-user-div {
+  font-size: 10.5px;
+  color: #9aa5b1;
+  max-width: 170px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Content ---------- */
+
+.spr-content.ant-layout-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  background: #f5f5f3;
+}
+
+/* Pages own their padding: Setup screens run edge to edge under the header, as in Spinrise. */
+.spr-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.spr-footer {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 11px;
+  color: #6b7280;
+  background: #ffffff;
+  border-top: 1px solid #e8e8e8;
+}
+
+@media (max-width: 1024px) {
+  .spr-header-dates,
+  .spr-header-user-text {
+    display: none;
+  }
+}

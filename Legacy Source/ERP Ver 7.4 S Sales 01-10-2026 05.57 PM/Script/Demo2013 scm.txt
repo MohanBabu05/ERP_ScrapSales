@@ -1,0 +1,12 @@
+
+ALTER proc sp_ScrapChallan 
+@DIVCODE VARCHAR(5),@INVNO VARCHAR(25),@INVTYPE VARCHAR(25) 
+AS          
+Select  M.ST_PER AS tAX_PER,A.BED_AMT AS BEDAMT,A.CESS_AMT AS CESSAMT,A.EDU_CESSAMT AS EDUAMT,A.HS_CESSAMT AS HSAMT,m.HSCESS_TCSPER AS hstcsper,m.EDUCESS_TCSPER AS educessper,      
+a.*,m.*,c.*,d.*,f.*,g.divname,g.Add1 as dAdd1,g.Add2 as dAdd2,g.ADD3 as dAdd3
+,g.CITY as dCity,g.PINCODE as dPINCODE,g.STATENAME as dSTATENAME,g.PHONE1 as dphone,g.FAX as dfax,
+g.EMAIL as gemail,CONVERT (DATETIME , a.INVDT+a.PREP_TIME) AS PREP_TIME_1,CONVERT (DATETIME , a.INVDT+a.REM_TIME) AS REM_TIME_1,g.DIV_LOGO
+from ig_winvhd a,ig_winvdt m,ig_scraptype c,fa_slmas d,ig_Carrier f ,pp_divmas g
+where a.INVONO=m.INVONO and d.slcode=a.PARTY_CODE and a.divcode=m.divcode           
+and  m.PROD_CODE=c.scrtyp and a.INV_TYPE=m.INV_TYPE and a.CARR_CODE=f.CARRIER_CODE           
+and a.divcode=g.Divcode and a.divcode = @DIVCODE and a.INVONO = @INVNO and a.INV_TYPE = @INVTYPE 

@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "SpinRiseScrapSales.Application/1.0.0": {
+        "dependencies": {
+          "SpinRiseScrapSales.Domain": "1.0.0"
+        },
+        "runtime": {
+          "SpinRiseScrapSales.Application.dll": {}
+        }
+      },
+      "SpinRiseScrapSales.Domain/1.0.0": {
+        "runtime": {
+          "SpinRiseScrapSales.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "SpinRiseScrapSales.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "SpinRiseScrapSales.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

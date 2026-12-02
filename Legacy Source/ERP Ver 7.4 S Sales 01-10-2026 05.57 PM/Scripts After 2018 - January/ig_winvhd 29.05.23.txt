@@ -1,0 +1,3 @@
+Alter table ig_winvhd add Entry_Date datetime
+go
+Alter table ig_winvhd add Entry_UserID Varchar(10)

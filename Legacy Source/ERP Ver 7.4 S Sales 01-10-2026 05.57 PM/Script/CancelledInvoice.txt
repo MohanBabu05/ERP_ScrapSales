@@ -1,0 +1,62 @@
+ --KSP_salesdaybook_customized '01','2018-09-01','2018-09-15','C2B0004','D2S0150','SS'  
+alter procedure KSP_salesdaybook_customized (  
+@DIVCODE VARCHAR(3),  
+@FDATE VARCHAR(20),  
+@TDATE VARCHAR(20),  
+@FSLCODE VARCHAR(8),  
+@TSLCODE VARCHAR(8),
+@INVTYPE VARCHAR(3),
+@Canflg as varchar(10)
+)  
+AS  
+BEGIN  
+	if OBJECT_ID('SS_Temp_SalesDaybookCustomized') is not null drop table SS_Temp_SalesDaybookCustomized         
+	if @INVTYPE ='ALL' 
+		BEGIN    
+			 select A.DIVCODE,a.inv_type ,a.invono inv_no,a.INVDT,a.del_date,a.party_code,d.slname as Cust,   
+			 isnull(c.uom,'') unit,  c.scrdesc AS typedesc,c.scrdesc AS product,b.prod_code,b.RATE AS RATE_EX ,   
+			 isnull(b.amount,0) as matl_value, isnull(a.tax,0) as tax_amt,sum(isnull( b.CGSTAMT,0)) as CGSTAMT ,   
+			 sum(isnull( b.SGSTAMT,0)) as SGSTAMT , sum(isnull( b.IGSTAMT,0)) as IGSTAMT, isnull(a.bed_amt,0) as bed_amt,     
+			 isnull(b.CGSTPER,0) as CGSTPER,isnull(b.SGSTPER,0) as SGSTPER,isnull(b.IGSTPER,0) as IGSTPER,  
+			 isnull(d.gstinno,0) as gstinno,isnull(d.gststatecode,0) as gststatecode,ISNULL(a.edu_cessamt,0) edu_cessamt,  
+			 isnull(b.TCS_amt,0) tcs_amt,isnull(a.itamt,0) as itamt,  isnull(b.totalamt,0) as TOTALAMT,    
+			 isnull(a.itscamt,0) itscamt,isnull(a.sc_amt,0)  scamt,isnull(a.roundoff,0) as rnd_off, sum(isnull(b.qty,0))  as kgs,  
+			 taxtype=case when d.state_code=div.state_code  then 'VAT' else 'CST' end     
+			 Into SS_Temp_SalesDaybookCustomized   
+			  from ig_winvhd a INNER  join ig_winvdt b on a.divcode=b.divcode and a.inv_type=b.inv_type  and a.invono=b.invono    
+			  inner join IG_scraptype c  on  b.divcode=c.divcode and b.prod_code=c.scrtyp   
+			  left outer  join fa_slmas d on a.party_code=d.slcode    
+			  left OUTER join pp_divmas div on div.divcode=a.divcode     
+			  where  a.del_date between @FDATE  and @TDATE AND A.PARTY_CODE BETWEEN @FSLCODE AND @TSLCODE    
+			  AND A.DIVCODE =@DIVCODE and (isnull(a.cancelled,'N')= @Canflg or 'A'= @Canflg)
+			  Group By b.CGSTPER ,b.SGSTPER,b.IGSTPER ,d.gstinno,d.gststatecode,a.inv_type,a.invono  ,a.del_date,a.party_code,  
+			  d.slname ,c.scrdesc ,b.prod_code,b.RATE ,isnull(b.amount,0),  isnull(a.tax,0)  , isnull(a.bed_amt,0) ,   
+			  ISNULL(a.edu_cessamt,0),isnull(b.TCS_amt,0),isnull(b.TOTALAMT,0) ,  isnull(a.itscamt,0),    
+			  isnull(a.itamt,0),isnull(a.sc_amt,0), isnull(a.roundoff,0), d.state_code,div.state_code,isnull(d.tinno,''),    
+			  isnull(c.uom,''),a.totalamt,a.matl_value,b.amount,a.INVDT,A.DIVCODE order by a.invono,d.slname,c.scrdesc  
+		END  
+	else
+		BEGIN
+			select A.DIVCODE,a.inv_type ,a.invono inv_no,a.INVDT,a.del_date,a.party_code,d.slname as Cust,   
+			isnull(c.uom,'') unit,  c.scrdesc AS typedesc,c.scrdesc AS product,b.prod_code,b.RATE AS RATE_EX ,   
+			isnull(b.amount,0) as matl_value, isnull(a.tax,0) as tax_amt,sum(isnull( b.CGSTAMT,0)) as CGSTAMT ,   
+			sum(isnull( b.SGSTAMT,0)) as SGSTAMT , sum(isnull( b.IGSTAMT,0)) as IGSTAMT, isnull(a.bed_amt,0) as bed_amt,     
+			isnull(b.CGSTPER,0) as CGSTPER,isnull(b.SGSTPER,0) as SGSTPER,isnull(b.IGSTPER,0) as IGSTPER,  
+			isnull(d.gstinno,0) as gstinno,isnull(d.gststatecode,0) as gststatecode,ISNULL(a.edu_cessamt,0) edu_cessamt,  
+			isnull(b.TCS_amt,0) tcs_amt,isnull(a.itamt,0) as itamt,  isnull(b.totalamt,0) as TOTALAMT,    
+			isnull(a.itscamt,0) itscamt,isnull(a.sc_amt,0)  scamt,isnull(a.roundoff,0) as rnd_off, sum(isnull(b.qty,0))  as kgs,  
+			taxtype=case when d.state_code=div.state_code  then 'VAT' else 'CST' end     
+			Into SS_Temp_SalesDaybookCustomized   
+			from ig_winvhd a INNER  join ig_winvdt b on a.divcode=b.divcode and a.inv_type=b.inv_type  and a.invono=b.invono    
+			inner join IG_scraptype c  on  b.divcode=c.divcode and b.prod_code=c.scrtyp   
+			left outer  join fa_slmas d on a.party_code=d.slcode    
+			left OUTER join pp_divmas div on div.divcode=a.divcode     
+			where  a.del_date between @FDATE  and @TDATE AND A.PARTY_CODE BETWEEN @FSLCODE AND @TSLCODE   
+			AND A.DIVCODE =@DIVCODE  and a.inv_type=@INVTYPE and (isnull(a.cancelled,'N')= @Canflg or 'A'= @Canflg)
+			Group By b.CGSTPER ,b.SGSTPER,b.IGSTPER ,d.gstinno,d.gststatecode,a.inv_type,a.invono  ,a.del_date,a.party_code,  
+			d.slname ,c.scrdesc ,b.prod_code,b.RATE ,isnull(b.amount,0),  isnull(a.tax,0)  , isnull(a.bed_amt,0) ,   
+			ISNULL(a.edu_cessamt,0),isnull(b.TCS_amt,0),isnull(b.TOTALAMT,0) ,  isnull(a.itscamt,0),    
+			isnull(a.itamt,0),isnull(a.sc_amt,0), isnull(a.roundoff,0), d.state_code,div.state_code,isnull(d.tinno,''),    
+			isnull(c.uom,''),a.totalamt,a.matl_value,b.amount,a.INVDT,A.DIVCODE order by a.invono,d.slname,c.scrdesc  
+		END
+END

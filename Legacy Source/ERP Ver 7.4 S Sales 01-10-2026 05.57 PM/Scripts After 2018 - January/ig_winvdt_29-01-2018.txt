@@ -1,0 +1,42 @@
+alter table ig_winvhd add  CGSTAMT numeric(15,2)
+GO
+
+alter table ig_winvhd add  SGSTAMT numeric(15,2)
+go
+alter table ig_winvhd add  IGSTAMT numeric(15,2)
+GO
+alter table ig_winvhd add  RCM VARCHAR(2)
+go
+alter table ig_winvdt add  HSN VARCHAR(8)
+GO
+alter table ig_winvdt add  cgstper numeric(5,2)
+go
+alter table ig_winvdt add CGSTAMT numeric(15,2)
+go
+alter table ig_winvdt add sgstper numeric(5,2)
+go
+alter table ig_winvdt add SGSTAMT numeric(15,2)
+go
+alter table ig_winvdt add igstper numeric(5,2)
+go
+alter table ig_winvdt add IGSTAMT numeric(15,2)
+
+go
+alter table IG_SCRAPTYPE add hsn varchar(8)
+
+go
+
+alter table fa_slmas alter column AGENT_CODE varchar(7)
+
+go
+
+alter table ig_winvhd alter column bank varchar(35)
+go
+
+update ig_invtype set FA_TRANSFER ='Y'   where inv_type='ss'
+
+go
+alter table ig_invtype add invno_prefix varchar(20)
+
+go
+

@@ -1,0 +1,25 @@
+
+
+create View Vw_ScrapInvoiceDetails
+as
+select A.DIVCODE,a.inv_type Invoice_TYpe ,a.invono Invoice_No,a.INVDT Invoice_Date,d.slname as Customer_Name,         
+   isnull(c.uom,'') Unit,  c.scrdesc AS Scrap_Type,c.scrdesc AS Product_Name,b.RATE AS RATE_EX ,         
+   isnull(b.amount,0) as value, sum(isnull( b.CGSTAMT,0)) as CGST_AMT ,         
+   sum(isnull( b.SGSTAMT,0)) as SGST_AMT , sum(isnull( b.IGSTAMT,0)) as IGST_AMT,          
+   isnull(b.CGSTPER,0) as CGST_Per,isnull(b.SGSTPER,0) as SGST_Per,isnull(b.IGSTPER,0) as IGST_Per,        
+   isnull(d.gstinno,0) as GSTIN,isnull(d.gststatecode,0) as State_Code,       
+   isnull(b.TCS_amt,0) tcs_amt, isnull(b.totalamt,0) as TOTAL_AMT,          
+    sum(isnull(b.qty,0))  as Quantity       
+         
+        
+   from ig_winvhd a 
+   INNER  join ig_winvdt b on a.divcode=b.divcode and a.inv_type=b.inv_type  and a.invono=b.invono          
+   inner join IG_scraptype c  on  b.divcode=c.divcode and b.prod_code=c.scrtyp         
+   left outer  join fa_slmas d on a.party_code=d.slcode          
+   left OUTER join pp_divmas div on div.divcode=a.divcode           
+   
+   Group By b.CGSTPER ,b.SGSTPER,b.IGSTPER ,d.gstinno,d.gststatecode,a.inv_type,a.invono  ,a.del_date,a.party_code,        
+   d.slname ,c.scrdesc ,b.prod_code,b.RATE ,isnull(b.amount,0),  isnull(a.tax,0)  , isnull(a.bed_amt,0) ,         
+   ISNULL(a.edu_cessamt,0),isnull(b.TCS_amt,0),isnull(b.TOTALAMT,0) ,  isnull(a.itscamt,0),          
+   isnull(a.itamt,0),isnull(a.sc_amt,0), isnull(a.roundoff,0), d.state_code,div.state_code,isnull(d.tinno,''),          
+   isnull(c.uom,''),a.totalamt,a.matl_value,b.amount,a.INVDT,A.DIVCODE 

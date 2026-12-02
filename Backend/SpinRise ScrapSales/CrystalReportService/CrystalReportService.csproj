@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    CrystalReportService — generic Crystal Reports rendering microservice.
+    Technology: .NET Framework 4.8, ASP.NET Web API 2 (System.Web).
+    This is a classic (non-SDK) csproj because System.Web hosting + the SAP
+    CrystalDecisions.* assemblies are .NET Framework only. Build with MSBuild
+    (Visual Studio Build Tools), NOT `dotnet build`.
+
+    The CrystalDecisions.* references resolve from the GAC once the
+    "SAP Crystal Reports, version for Visual Studio" 64-bit runtime/SDK is
+    installed on the build machine. If your install exposes them via a
+    different path, fix the <HintPath> entries only — no code changes.
+  -->
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{4B2C7F81-0D3E-4E4A-9B7C-9D1F2A3B4C5D}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>CrystalReportService</RootNamespace>
+    <AssemblyName>CrystalReportService</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <UseIISExpress>true</UseIISExpress>
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <Prefer32Bit>false</Prefer32Bit>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Framework -->
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+
+    <!-- SAP Crystal Reports assembly version 13.0.2000.0 (= CRRuntime_*_13_0_19), not SP32.
+         Client servers run the 13.0.2000.0 generation; CrystalDecisions.* are strong-named
+         and bind by exact version, so a build made against SP32 fails on them at runtime.
+         Private=False means reference-only, NOT copied to bin; the target server's own GAC
+         supplies the assembly at run time, which is what lets a single AnyCPU build serve
+         either a 32-bit or a 64-bit Crystal install.
+         Do not "fix" this by copying them local; that breaks managed/native bitness pairing. -->
+    <Reference Include="CrystalDecisions.CrystalReports.Engine, Version=13.0.2000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304">
+      <HintPath>lib\CR_13.0.2000.0\CrystalDecisions.CrystalReports.Engine.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>True</SpecificVersion>
+    </Reference>
+    <Reference Include="CrystalDecisions.Shared, Version=13.0.2000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304">
+      <HintPath>lib\CR_13.0.2000.0\CrystalDecisions.Shared.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>True</SpecificVersion>
+    </Reference>
+    <Reference Include="CrystalDecisions.ReportSource, Version=13.0.2000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304">
+      <HintPath>lib\CR_13.0.2000.0\CrystalDecisions.ReportSource.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>True</SpecificVersion>
+    </Reference>
+  </ItemGroup>
+  <!-- NuGet via PackageReference: full transitive restore (pulls DiagnosticSource,
+       Bcl.AsyncInterfaces, etc. automatically and copies them to bin). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNet.WebApi.WebHost" Version="5.2.9" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.9" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Serilog" Version="3.1.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="App_Start\CompositionRoot.cs" />
+    <Compile Include="App_Start\ScopedDependencyResolver.cs" />
+    <Compile Include="Config\CrystalServiceOptions.cs" />
+    <Compile Include="Config\ConfigurationLoader.cs" />
+    <Compile Include="Controllers\ReportController.cs" />
+    <Compile Include="Controllers\HealthController.cs" />
+    <Compile Include="Helpers\CrystalLogonApplier.cs" />
+    <Compile Include="Helpers\CrystalParameterBinder.cs" />
+    <Compile Include="Helpers\ExportFormatMap.cs" />
+    <Compile Include="Infrastructure\CrystalAssemblyResolver.cs" />
+    <Compile Include="Infrastructure\GlobalExceptionHandler.cs" />
+    <Compile Include="Infrastructure\SerilogConfigurator.cs" />
+    <Compile Include="Models\ApiError.cs" />
+    <Compile Include="Models\RenderRequest.cs" />
+    <Compile Include="Models\RenderResult.cs" />
+    <Compile Include="Services\Exceptions\CrystalRenderException.cs" />
+    <Compile Include="Services\IReportEngine.cs" />
+    <Compile Include="Services\CrystalReportEngine.cs" />
+    <Compile Include="Services\IReportLocator.cs" />
+    <Compile Include="Services\ReportLocator.cs" />
+    <Compile Include="Services\IReportConcurrencyGate.cs" />
+    <Compile Include="Services\ReportConcurrencyGate.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Global.asax" />
+    <Content Include="Web.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Reports\" />
+    <Folder Include="Logs\" />
+    <Folder Include="Temp\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+</Project>

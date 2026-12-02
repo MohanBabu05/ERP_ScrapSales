@@ -1,0 +1,1 @@
+alter table  ig_winvhd add Total_Quantity Decimal(14,3)

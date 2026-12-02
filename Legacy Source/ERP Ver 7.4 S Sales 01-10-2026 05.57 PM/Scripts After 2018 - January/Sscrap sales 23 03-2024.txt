@@ -1,0 +1,291 @@
+create TRIGGER [dbo].[DELFA_SLMAS] ON [dbo].FA_SLMAS FOR DELETE AS                                         
+DECLARE                                                                      
+@slcode varchar(10),      
+@sno int      
+BEGIN        
+      
+ select @slcode=slcode from deleted      
+      
+ set @sno=(select count(slcode) from     
+ (    
+  SELECT supcd slcode FROM rm_cont    
+   union all    
+  SELECT supcd slcode FROM rm_lot      
+   union all      
+  SELECT supcode slcode FROM rm_sample    
+   union all    
+  SELECT slcode slcode FROM rm_issh    
+   union all    
+  SELECT slcode slcode FROM fa_purhd    
+   union all    
+  SELECT cust_code slcode FROM rm_cinvhd 
+  union all 
+  SELECT Distinct supcd slcode FROM rm_cont where supcd=@slcode        
+    union all        
+    SELECT Distinct supcd slcode FROM rm_lot where supcd=@slcode           
+    union all          
+    SELECT Distinct supcode slcode FROM rm_sample where supcode=@slcode          
+    union all        
+    SELECT Distinct slcode slcode FROM rm_issh  where slcode=@slcode       
+    union all        
+    SELECT Distinct slcode slcode FROM fa_purhd where slcode=@slcode        
+    union all        
+    SELECT Distinct cust_code slcode FROM rm_cinvhd  where cust_code=@slcode       
+    union all      
+    select distinct slcode from po_ordh where SLCODE=@Slcode      
+    union all      
+    select  distinct slcode  from IN_TRNHEAD where SLCODE=@Slcode      
+    union all      
+    select  distinct slcode  from po_quoth where SLCODE=@Slcode      
+    union all      
+    select distinct out_to slcode from outpasshd where out_to=@slcode      
+    union all       
+    select distinct IN_FROM slcode from inpasshd where in_from=@slcode      
+    union all      
+    select distinct slcode from in_servicepohd where slcode=@slcode      
+    union all      
+    select distinct slcode from in_servicepohd where slcode=@slcode      
+    union all      
+    select distinct PARTYCODE slcode from in_gph where PARTYCODE=@slcode      
+    union all      
+    select distinct PARTYCODE slcode from in_gph1 where PARTYCODE=@slcode      
+    union all      
+    select distinct out_to slcode from OUTPASSHD_WOJO where out_to=@slcode      
+    union all      
+    select distinct slcode from PO_ENQL_DETL where slcode=@slcode       
+    union all      
+    select distinct slcode from in_pjh where slcode=@slcode      
+    union all      
+    select distinct slcode from io_materialinward where slcode=@slcode      
+    union all      
+    select distinct slcode from IO_materialoutward where slcode=@slcode      
+    union all      
+    select distinct slcode from IO_Courieroutward where slcode=@slcode      
+    union all      
+    select distinct slcode from IO_COURIERINWARD where slcode=@slcode      
+    Union All    
+    select distinct cust_code Slcode from ig_conthd where cust_code=@Slcode    
+    Union All    
+    select distinct cust_code Slcode from ig_bohd where cust_code=@Slcode    
+    Union All    
+    select distinct cust_code Slcode from ig_Pinvhd where cust_code=@Slcode    
+    Union All    
+    select distinct Slcode from IG_PORDH where slcode=@Slcode    
+    Union All    
+    select distinct cust_code Slcode  from  IG_JobworkHD where cust_code=@Slcode    
+    Union All    
+    select distinct cust_code Slcode from ig_Rconthd where cust_code=@Slcode    
+    Union All    
+    select distinct cust_code Slcode from ig_rBohd where cust_code=@Slcode    
+    Union All    
+    select distinct party_code Slcode from ig_Winvhd  where party_code=@Slcode    
+   
+ ) x      
+ where slcode=@slcode)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+
+   
+go
+create TRIGGER [dbo].[DELig_producttype] ON [dbo].ig_producttype FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=product_type from deleted      
+      
+ set @sno=(select count(product_type) from     
+ (    
+  SELECT distinct product_type   FROM ig_product where  product_type=   @Code
+     
+ ) x      
+ where product_type=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+go
+
+create TRIGGER [dbo].[DELPackType] ON [dbo].ig_PackType FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=Pack_type from deleted      
+      
+ set @sno=(select count(Code) from     
+ (    
+  SELECT distinct Pack_type Code  FROM ig_Packnos where  Pack_type=   @Code
+     
+ ) x      
+ where Code=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+go
+
+
+create TRIGGER [dbo].[DELTax] ON [dbo].ig_tax FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=tax_code from deleted      
+      
+ set @sno=(select count(Code) from     
+ (    
+  SELECT distinct tax_code Code FROM ig_invdt where tax_code= @Code
+ ) x      
+ where Code=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+go
+
+create TRIGGER [dbo].[DELCexinvtype] ON [dbo].IG_Cexinvtype FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=CEX_INVTYPE from deleted  
+ 
+      
+ set @sno=(select count(Code) from     
+ (    
+  SELECT distinct inv_type Code FROM IG_invtype where inv_type=@Code
+ ) x      
+ where Code=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+go
+
+
+create TRIGGER [dbo].[DELInvtype] ON [dbo].ig_invtype FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=Inv_type from deleted  
+ 
+      
+ set @sno=(select count(Code) from     
+ (    
+  SELECT distinct inv_type Code FROM ig_invhd where inv_type=@Code
+  union all
+  SELECT distinct inv_type Code FROM ig_Rinvhd where inv_type=@Code
+    union all
+  SELECT distinct inv_type Code FROM ig_Winvhd where inv_type=@Code
+ ) x      
+ where Code=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+go
+
+create TRIGGER [dbo].[DELScraptype] ON [dbo].ig_scraptype FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=scrtyp from deleted  
+ 
+      
+ set @sno=(select count(Code) from     
+ (    
+  SELECT distinct prod_code Code FROM ig_winvdt where prod_code=@Code
+ ) x      
+ where Code=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+go
+
+create TRIGGER [dbo].[DELScraprate] ON [dbo].ig_scraprate FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=scrtyp from deleted  
+ 
+      
+ set @sno=(select count(Code) from     
+ (    
+  SELECT distinct scrtyp Code FROM ig_scraptype where scrtyp=@Code
+ ) x      
+ where Code=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+
+go
+go
+    Alter table ig_winvhd add delcode varchar(10)
+go
+
+create TRIGGER [dbo].[DELDelcode] ON [dbo].ig_deladd FOR DELETE AS                                         
+DECLARE                                                                      
+@Code varchar(10),      
+@Sno int      
+BEGIN        
+      
+ select @Code=delcode from deleted  
+ 
+      
+ set @sno=(select count(Code) from     
+ (    
+  SELECT distinct delcode Code FROM ig_bohd where delcode=@Code
+  union all
+  SELECT distinct delcode Code FROM ig_Rbohd where delcode=@Code
+  union all
+  SELECT distinct delcode Code FROM ig_winvhd where delcode=@Code
+ ) x      
+ where Code=@Code)      
+ if isnull(@sno,0)> 0        
+ begin       
+  rollback      
+  RAISERROR ('Dependencies exists. Unable to delete the record at this time', 16 ,10)     
+ end       
+END 
+
+go
+
+

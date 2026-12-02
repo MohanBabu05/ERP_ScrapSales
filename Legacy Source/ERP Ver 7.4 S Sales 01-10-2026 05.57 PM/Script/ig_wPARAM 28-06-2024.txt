@@ -1,0 +1,4 @@
+Alter table ig_wPARAM add PackCharge_Add_Tax char,PackCharge_Add_Tcs Char
+
+alter table ig_winvhd add PACK_CHRG decimal(12,2)
+

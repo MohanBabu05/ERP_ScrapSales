@@ -1,0 +1,13 @@
+---------------------Procedure for Scrap sales invoice----------------
+alter proc sp_ScrapChallan '01','12000004','ss'
+@DIVCODE VARCHAR(5),@INVNO VARCHAR(25),@INVTYPE VARCHAR(25) 
+AS          
+SELECT  M.ST_PER AS tAX_PER,A.BED_AMT AS BEDAMT,
+A.CESS_AMT AS CESSAMT,A.EDU_CESSAMT AS EDUAMT,A.HS_CESSAMT AS HSAMT,
+m.HSCESS_TCSPER AS hstcsper,m.EDUCESS_TCSPER AS educessper,g.DIVNAME,g.ADD1,
+g.ADD2,g.ADD3,g.PHONE1,g.FAX,g.DIV_LOGO,
+* ,CONVERT (DATETIME , a.INVDT+a.PREP_TIME) AS PREP_TIME_1,CONVERT (DATETIME , a.INVDT+a.REM_TIME) AS REM_TIME_1
+from ig_winvhd a,ig_winvdt m,ig_scraptype c,fa_slmas d,ig_Carrier f, PP_DIVMAS g
+where a.INVONO=m.INVONO and d.slcode=a.PARTY_CODE and a.divcode=m.divcode           
+and  m.PROD_CODE=c.scrtyp and a.INV_TYPE=m.INV_TYPE and a.CARR_CODE=f.CARRIER_CODE           
+and a.divcode = @DIVCODE and a.INVONO = @INVNO and a.INV_TYPE = @INVTYPE AND g.DIVCODE=@DIVCODE

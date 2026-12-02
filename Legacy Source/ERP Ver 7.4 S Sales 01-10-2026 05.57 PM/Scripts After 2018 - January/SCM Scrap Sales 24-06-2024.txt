@@ -1,0 +1,831 @@
+Alter table ig_wparam add Tax_incl_Tcs_Amt char,EInvoice_Btn char, EInvoice_URL varchar(100)
+
+go
+
+/*    
+ KSP_UnitSetup '01'    
+*/    
+create Proc KSP_UnitSetup    
+(    
+ @Divcode Varchar(2)    
+)    
+AS    
+BeGIN    
+ Select     
+   PACK_TYPE ,DESCRIPTION,    
+   (Select Div_Printname from PP_DIVMAS where divcode=@Divcode ) as DivName ,    
+   (Select unit_name  from PP_DIVMAS where divcode=@Divcode ) as UnitName     
+ from     
+   ig_packtype       
+END    
+
+go  
+
+CREATE PROCEDURE SP_PRODUCT_LIST          
+(          
+@divcode VARCHAR(2)        
+)          
+          
+AS          
+BEGIN          
+ select product_type,DESCRIPTION,PRODUCT_CAT,BED_PER,AED_PER,CESS_PER,NOTIFY_CODE,BLENDED,  
+  (SELECT DIV_PRINTNAME FROM pp_divmas WHERE divcode=@divcode) AS DIV_PRINTNAME  from ig_producttype           
+END    
+    
+  
+  go 
+  
+  CREATE Procedure Ksp_SetupTax            
+            
+--Ksp_SetupTax '01'            
+@divcode varchar(02)            
+as            
+begin            
+            
+            
+select tax_code 'TaxCode',description'Description',a.abbr'Abbreviation',isnull(st_per,0) 'SalesTax%',            
+isnull(sc_per,0)'Surcharge%',isnull(st_sl,'')'ST slcode',isnull(sc_sl,'')'SC Slcode',            
+case when isnull(TAXSTATUS,'')='Y' then isnull(ITCPER,0)  else '0' end Itcper,            
+isnull(ITCGLCODE,0) as itcglcode, a.CGST_GLCODE,a.SGST_GLCODE,a.IGST_GLCODE,           
+ItctaxStatus,efffromdt,efftodate,pd.DIV_PRINTNAME,pd.DIV_UNITNAME from ig_tax  a            
+inner join PP_DIVMAS pd on pd.DIVCODE=@divcode            
+order by tax_code            
+            
+            
+end 
+go 
+
+
+CREATE TABLE [dbo].[logpo_setup](
+	[moduleNo] [int] NULL,
+	[Trans_Name] [varchar](100) NULL,
+	[Trans_Mod] [varchar](20) NULL,
+	[Trans_Host] [varchar](50) NULL,
+	[Trans_IPADD] [varchar](50) NULL,
+	[Trans_UserId] [varchar](50) NULL,
+	[Trans_date] [datetime] NULL,
+	[username] [varchar](50) NULL,
+	[code] [varchar](20) NULL,
+	[description] [varchar](150) NULL,
+	[subcurrency] [varchar](25) NULL,
+	[Flag] [varchar](15) NULL,
+	[UID] [varchar](15) NULL,
+	[UNAME] [varchar](50) NULL,
+	[insno] [varchar](25) NULL,
+	[fromdate] [varchar](25) NULL,
+	[todate] [varchar](25) NULL,
+	[divcode] [varchar](15) NULL,
+	[add1] [varchar](50) NULL,
+	[add2] [varchar](50) NULL,
+	[add3] [varchar](50) NULL,
+	[city] [varchar](50) NULL,
+	[person] [varchar](50) NULL,
+	[phone] [varchar](50) NULL,
+	[pin] [varchar](50) NULL,
+	[BRANCH] [varchar](50) NULL,
+	[RATE] [numeric](15, 3) NULL,
+	[STATE] [varchar](50) NULL,
+	[country] [varchar](50) NULL,
+	[Cgstcode] [varchar](50) NULL,
+	[sgstcode] [varchar](50) NULL,
+	[igstcode] [varchar](50) NULL,
+	[itcode] [varchar](50) NULL,
+	[stcode] [varchar](50) NULL,
+	[sccode] [varchar](50) NULL,
+	[taxcode] [varchar](20) NULL,
+	[texper] [numeric](15, 2) NULL,
+	[itcper] [numeric](15, 2) NULL
+) ON [PRIMARY]
+GO
+
+
+Create Proc Ksp_CexUInvType    
+(    
+ @Divcode varchar(3)    
+)    
+AS    
+BEGIN    
+    
+  select Cex_invtype,description,    
+  case product_cat when 'c' then 'Cotton Yarn' when 'n' then 'NSCY Yarn' when 's' then 'CSY Yarn' else 'Any' end Product_cat    
+  ,b.div_printname ,b.div_unitname ,'CEX Invoice Type Listing' Title    
+  from ig_cexinvtype a inner join pp_divmas b     
+  on a.divcode=b.divcode     
+  where a.divcode = @Divcode   
+ END
+ 
+ go 
+ 
+ /*    
+Ksp_ScrapInvoiceTypSetup '01'    
+*/    
+CREATE proc Ksp_ScrapInvoiceTypSetup    
+(    
+ @Divcode varchar(3)    
+)    
+AS    
+BEGIN    
+    
+ select     
+  inv_type,description,isnull(cex_ref_cy,'')cex_ref_cy,isnull(cex_ref_csy,'')cex_ref_csy,isnull(cex_ref_ncsy,' ')cex_ref_ncsy,    
+  case inv_cat when 'D' then 'Domestic' when 'E' then 'Export' when 'C' then 'Consignment' when 'T' then 'Depot'when 'P' then 'Process' when 'J' then 'Conversion' end inv_cat    
+  ,case final_invoice when 'Y' then 'Yes'when 'N' then 'No' end final_invoice,    
+  case fa_transfer when 'Y' then 'Yes'when 'N' then 'No' end fa_transfer,case duty when 'Y' then 'Yes'when 'N' then 'No' end duty,    
+  case cess when 'Y' then 'Yes'when 'N' then 'No' end cess,case charity when 'Y' then 'Yes'when 'N' then 'No' end charity,    
+  case tax when 'Y' then 'Yes'when 'N' then 'No' end Tax,isnull(tc_code,0)tc_code,isnull(Docnogrp,1) as Docnogrp,    
+  isnull(CEXNoGrp,0)CEXNoGrp,isnull(divgrp,'')divgrp,cexnogrp,       
+  'Invoice Type Listing' Tit, p.div_printname DivName,p.div_unitname UnitName    
+ from     
+  ig_invtype a      
+  left join pp_divmas p on a.divcode=p.divcode     
+ where      
+  a.divcode=@Divcode
+  
+  go 
+  
+  Alter table IG_DOCCONTROL add Doc_Prefix	varchar(10),DocNO numeric(9 ,0)  
+  go
+  
+  /*    
+Ksp_ScrapRateSetup '01'    
+*/    
+CREATE proc Ksp_ScrapTypSetup    
+(    
+ @Divcode varchar(3)    
+)    
+AS    
+BEGIN    
+    
+ select     
+  a.Scrtyp,a.Scrdesc,a.Uom,a.Hsn,      
+  'Scrap Type Listing' Tit, p.div_printname DivName,p.div_unitname UnitName    
+ from     
+  ig_scraptype a      
+  left join pp_divmas p on a.divcode=p.divcode     
+ where      
+  a.divcode='01'    
+END 
+
+go 
+
+    /*      
+    exec KSP_Set_DelAddr  '01'  
+    */      
+    Create Procedure KSP_Set_DelAddr  
+    (
+        @divcode varchar(02)    
+    )
+    As      
+    Begin       
+        select 
+                a.SLCODE,a.SLNAME,a.CNAME,a.ADD1,a.ADD2,a.ADD3,a.CITY,a.PIN,a.delcode,a.TINNo,a.CSTNo,a.Phone,
+                a.gstinno,a.gststatecode ,p.DIV_PRINTNAME,p.DIV_UNITNAME 
+        from 
+                ig_DELADD a  
+        inner join PP_DIVMAS P on p.DIVCODE=@divcode    
+   End 
+   
+   go
+   go
+
+    
+    
+create View Vw_ScrapInvoiceDetails    
+as    
+select A.DIVCODE,a.inv_type Invoice_TYpe ,a.invono Invoice_No,a.INVDT Invoice_Date,d.slname as Customer_Name,             
+   isnull(c.uom,'') Unit,  c.scrdesc AS Scrap_Type,c.scrdesc AS Product_Name,b.RATE AS RATE_EX ,             
+   isnull(b.amount,0) as value, sum(isnull( b.CGSTAMT,0)) as CGST_AMT ,             
+   sum(isnull( b.SGSTAMT,0)) as SGST_AMT , sum(isnull( b.IGSTAMT,0)) as IGST_AMT,              
+   isnull(b.CGSTPER,0) as CGST_Per,isnull(b.SGSTPER,0) as SGST_Per,isnull(b.IGSTPER,0) as IGST_Per,            
+   isnull(d.gstinno,0) as GSTIN,isnull(d.gststatecode,0) as State_Code,           
+   isnull(b.TCS_amt,0) tcs_amt, isnull(b.totalamt,0) as TOTAL_AMT,              
+    sum(isnull(b.qty,0))  as Quantity           
+             
+            
+   from ig_winvhd a     
+   INNER  join ig_winvdt b on a.divcode=b.divcode and a.inv_type=b.inv_type  and a.invono=b.invono              
+   inner join IG_scraptype c  on  b.divcode=c.divcode and b.prod_code=c.scrtyp             
+   left outer  join fa_slmas d on a.party_code=d.slcode              
+   left OUTER join pp_divmas div on div.divcode=a.divcode               
+       
+   Group By b.CGSTPER ,b.SGSTPER,b.IGSTPER ,d.gstinno,d.gststatecode,a.inv_type,a.invono  ,a.del_date,a.party_code,            
+   d.slname ,c.scrdesc ,b.prod_code,b.RATE ,isnull(b.amount,0),  isnull(a.tax,0)  , isnull(a.bed_amt,0) ,             
+   ISNULL(a.edu_cessamt,0),isnull(b.TCS_amt,0),isnull(b.TOTALAMT,0) ,  isnull(a.itscamt,0),              
+   isnull(a.itamt,0),isnull(a.sc_amt,0), isnull(a.roundoff,0), d.state_code,div.state_code,isnull(d.tinno,''),              
+   isnull(c.uom,''),a.totalamt,a.matl_value,b.amount,a.INVDT,A.DIVCODE 
+
+   go
+   --For SSales  
+CREATE PROCEDURE KSP_EXCELCUSTMSTSSALES  
+as  
+BEGIN  
+Declare @PType as varchar(300)  
+set @PType =(select PTYPE_SCRAP from MasterLen)  
+select     
+--top 10  
+        ROW_NUMBER() over (order by slcode) as sno,  
+        slcode,slname,  add1,  add2,  add3,  city,  pin,  
+        state,  country,  GSTINNO,  GSTSTATECODE as state_code,  pan,  
+        UAM,  phone1,  email,  contper,  contdesg,  '' AS MSME_Registration,  
+        TypeofEnterprise,  GROUPCODE,  crddays,  pay_terms      
+ FROM  
+        fa_slmas  
+WHERE  
+        substring(ltrim(slcode),1,2) in(select items from dbo.Split(@PType,','))  
+END  
+  
+  
+go
+Alter table ig_winvhd add podate datetime,Total_Quantity decimal(12,3),IsServiceInvoice char,Del_Code varchar(10)
+
+go 
+
+Alter table ig_winvhd add Entry_UserID varchar(25)
+go 
+alter table ig_winvhd add Freight numeric(12,2)
+
+go 
+ /*         
+ Ksp_Scrapsales_Invoice_gst '01','22001222','SS'   
+*/        
+alter PROCEDURE Ksp_Scrapsales_Invoice_gst               
+( 
+ @DIVCODE VARCHAR(2),       
+ @INV_NO VARCHAR(10),       
+ @INV_TYPE VARCHAR(10)   
+) 
+AS  
+BEGIN 
+SELECT  
+pd.DIVCODE as p_DIVCODE,pd.DIVNAME as p_DIVNAME,pd.cinno as p_cinno,pd.ADD1 as p_ADD1,pd.ADD2 as p_ADD2,pd.ADD3 as p_ADD3,pd.CITY as p_CITY,pd.statename as p_state,     
+pd.PINCODE as p_PINCODE,pd.PHONE3 as p_PHONE1,pd.PHONE2 as p_PHONE2,pd.FAX as p_FAX,pd.mark_mail as p_EMAIL,      
+pd.WEBADDR as p_WEBADDR,pd.CGSTDT as p_CGSTDT,pd.CGST as p_CGST,pd.RANGE as p_RANGE,pd.DIVISION as p_DIVISION,      
+pd.COMM_CODE as p_COMM_CODE,pd.PAN as p_PAN,pd.TINNO as p_TINNO,pd.ecc as p_ecc,pd.DIVNAME,pd.DIV_PRINTNAME,      
+pd.DIV_UNITNAME,(select DIV_LOGO FROM pp_divmas WHERE DIVCODE=@DIVCODE)DIV_LOGO,pd.gstinno AS p_gstinno,pd.gststatecode as p_gststcode, 
+f.gstinno f_gstinno,f.gststatecode AS f_gststatecode,pd.COLLECTORATE, 
+t.scrdesc AS prod_desc,left(hsn.code,4) AS hsn,t.hsn AS item_hsn,hsn.DESCRIPTION,  
+a.INV_TYPE,a.INVONO,a.INVDT, 
+--isnull(pd.YarnInvPrefix,'')+ISNULL(INVTYPE.invprinthead,'')+'/'+(SELECT isnull(SUBSTRING( MAX(AYEAR),3,LEN(MAX(AYEAR))),'') FROM PP_YEAR)+'/'+ 
+--right(a.INVONO,5) as inv_noPrefix,      
+--isnull(pd.YarnInvPrefix,'') AS inv_prefix,isnull(pd.YarnInvPrefix,'')+     
+-- right(a.INVONO,5) as inv_noPrefix,           
+ case when a.INV_TYPE = ('SC')  then convert(varchar,  'KT-'+RIGHT(A.INVoNO,3))              
+else 
+ Convert(varchar,convert(numeric,RIGHT(A.INVoNO,5)))   END inv_noPrefix,             
+--ISNULL(pd.HODivname,'') AS ho_add1,ISNULL(pd.HOADD1,'')as ho_add2,ISNULL(pd.HOCity,'')+ISNULL(pd.HOState,'')+'-'+ISNULL(pd.HOPin,'') AS ho_add3,                
+ISNULL(pd.HODivname,'') AS ho_add1,ISNULL(pd.HOADD1,'')as ho_add2, ISNULL(pd.HOADD2,'')+','+ISNULL(pd.HOCity,'')+'-'+ISNULL(pd.HOPin,'')+','+ISNULL(pd.HOState,'') AS ho_add3, pd.HOEmail,pd.HOPhone,     
+0.00 AS cashDiscountAmt,'' AS LOTCODE, 
+case when a.rcm ='Y' then 'YES' Else 'NO' End rcm,                 
+f.slcode as f_slcode,  --    a.EDUCESS_AMT,a.HSCESS_AMT,                   
+f.slname AS f_slname,isnull(f.add1,'') AS f_add1,isnull(f.add2,'') AS f_add2,isnull(f.add3,'') AS f_add3,isnull(f.city,'') AS f_city,isnull(f.pin,'') AS f_pin,                   
+f.state AS f_stateOld,f.country AS f_country,f.tngst AS f_tngst,f.tngstdt AS f_tngstdt,f.TINNO AS f_TINNO,f.pan as f_pan,      
+b.PROD_CODE AS PRODUCT_CODE,t.UOM, 
+k.NAME,k.BRANCH,k.ADD1,k.ADD2,k.ADD3,isnull(area.NAME,'') AS d_cname, 
+isnull(k.IFSCCode,'') as IFSCCode,  isnull(k.acno,'') as acno, 
+b.rate,b.QTY,isnull(b.AMOUNT,0.00) as itemTaxableValue,b.AMOUNT as itemValue,a.TOTALAMT as itemTotalAmt, 
+b.CESS_AMT,b.cgstper,isnull(b.cgstamt,0.00) AS cgstamt,b.sgstper,isnull(b.sgstamt,0.00) AS sgstamt,b.igstper,isnull(b.igstamt,0.00) AS igstamt,a.TAX_CODE,b.BED_PER, 
+a.CEX_INV_TYPE,a.PAY_MODE,a.DEL_DATE,a.CREDIT_DAY AS crdays,a.CARR_CODE, a.LR_NUMBER AS lrno, a.LRDATE,      
+f.slname AS consignee_name, 
+--f.gstinno AS consignee_gstinno,    
+--isnull(a.cons_add1,'') AS consignee_add1,isnull(a.cons_add2,'') AS consignee_add2,isnull(a.cons_add3,'') AS consignee_city,isnull(a.cons_add4,'') AS consignee_add4, 
+--isnull(fst.gststatecode,0) AS consignee_statecode,  
+--isnull(fst.NAME,'') AS consignee_statename, '' consignee_pin,f.pan as cosnsignee_Pan, 
+a.PREP_TIME,a.REM_TIME,a.remarks,a.MATL_VALUE,a.BED_AMT,  
+b.st_per,a.bed_amt,b.bed_per,b.AED_PER,a.AED_AMT,b.SC_PER,a.SC_AMT,a.TAX AS taxAmt,a.TOTALAMT,a.VEHICLENO,a.EDU_CESSAMT,a.LESS_DUTY,a.CESS_AMT,a.roundoff,a.others, 
+a.hs_CessAmt,a.TCs_per,a.tcs_amt,a.cgstamt AS headcgstamt,a.sgstamt AS headsgstamt,a.igstamt AS headigstamt,a.Bags_Det, 
+a.carr_code, car.name  AS carrier_name, 
+(CASE WHEN a.PAY_MODE='D' THEN 'Direct' WHEN a.PAY_MODE='A' THEN 'Demand Acceptence' when a.PAY_MODE='P' THEN 'Demand Payment' END)PayTerm_Desc,     
+INVTYPE.invprinthead,INVTYPE.[DESCRIPTION] AS invType_description, a.REM_TIME,l.slname as agent,'' as po_no,        
+'' as po_date,a.freight as freight,0  as insurance         ,        
+(select max(irn_no) from  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and  einv.inv_type=a.inv_type and einv.date=a.INVDT and  isnull(einv.irn_no,'')<>'') irno               
+ ,(select max(ack_no)  ack_no  from  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and  einv.inv_type=a.inv_type and einv.date=a.INVDT and  isnull(einv.irn_no,'')<>'') ackno               
+ ,(select max(ack_date) ack_date from  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and  einv.inv_type=a.inv_type and einv.date=a.INVDT and  isnull(einv.irn_no,'')<>'') ackdt               
+ ,(select QrcodeImg from  
+  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and  einv.inv_type=a.inv_type ) QrImg, 
+case when isnull(a.cons_add1 ,'') <> '' then isnull(a.cons_add1,'') else isnull(f.add1,'') end AS consignee_add1,  
+case when isnull(a.cons_add2 ,'') <> '' then isnull(a.cons_add2,'')  else isnull(f.add2,'') end AS consignee_add2,              
+case when isnull(a.cons_add4 ,'') <> '' then isnull(a.cons_add4,'')  else ISNULL(f.add3,'') end AS consignee_add3,'' consignee_add4,              
+case when isnull(a.cons_add3 ,'') <> '' then isnull(a.cons_add3,'')  else isnull(f.city,'') end AS consignee_city,  '' cosnsignee_Pan, '' consignee_Pan,     
+case when isnull(f.pin,'') <> '' then isnull(f.pin,'')  else  isnull(f.pin,'') end AS consignee_pin,   
+case when isnull(f.state ,'') <> '' then isnull((select isnull(dd.name,'') from IG_STATE dd where f.GSTSTATECODE=dd.GSTSTATECODE ),'') else isnull(f.state,'') end AS consignee_statename, 
+case when isnull(f.gstinno ,'') <> '' then isnull(f.gstinno ,'')  else f.gstinno  end AS consignee_gstinno,  
+case when isnull(fst.gststatecode ,'') <> '' then isnull(fst.gststatecode,'')  else isnull(fst.gststatecode,'') end AS consignee_statecode,  
+case when isnull(f.pan ,'') <> '' then isnull(f.pan,'')  else  isnull(f.pan,'') end AS consignee_pan ,'' Email1, '' Transph  
+FROM  -- ig_winvhd a,ig_winvdt m,ig_scraptype c,fa_slmas d,ig_Carrier f, pp_divmas p    
+ig_winvhd a      
+INNER JOIN ig_winvdt b ON b.DIVCODE = a.DIVCODE AND b.INV_TYPE = a.INV_TYPE AND b.INVONO = a.INVONO 
+INNER JOIN PP_DIVMAS pd ON pd.DIVCODE = a.DIVCODE 
+left JOIN IG_INVTYPE INVTYPE ON INVTYPE.DIVCODE=a.DIVCODE AND INVTYPE.INV_TYPE=a.INV_TYPE  AND  INVTYPE.DIVCODE =  pd.divcode 
+left join ig_scraptype t ON b.PROD_CODE=t.scrtyp AND b.DIVCODE=t.DIVCODE    
+left JOIN ig_HSNCODE hsn ON hsn.CODE=b.HSN  AND  hsn.CODE = t.hsn    
+INNER JOIN FA_SLMAS f ON f.slcode=a.PARTY_CODE 
+LEFT OUTER JOIN FA_SLMAS L ON L.slcode=a.party_CODE 
+left JOIN ig_state fst  ON fst.gststatecode=f.gststatecode  
+LEFT OUTER JOIN IG_BANK k ON  k.bank_code=a.BANK   
+left JOIN IG_AREA area ON area.AREA_CODE=a.despatch_to    
+left outer join ig_carrier car on car.carrier_code =a.CARR_CODE 
+LEFT OUTER JOIN IG_NOTIFY n ON n.NOTIFY_CODE=a.CEX_INV_TYPE    
+WHERE  a.divcode = @divcode and a.INVONO = @INV_NO and a.INV_TYPE = @INV_TYPE 
+END 
+go  
+
+/*       
+  ksp_Scrap_Outpass '01','108','2018-03-21'        
+*/      
+alter PROC [dbo].[ksp_Scrap_Outpass]   
+@Divcode varchar(3),  
+@Docno varchar(10),  
+@Docdt varchar(15)  
+AS  
+  select x.doc_no,x.doc_date,x.inv_date,x.vehicle_no,x.packs,x.total_kgs,                      
+  --x.sno,                      
+  x.inv_no,x.add1,x.add2                        
+  ,x.add3,x.city,x.pincode,x.phone1,x.phone2,x.fax,x.email,x.webaddr,x.div_printname,x.div_unitname,x.area,x.carrier,x.spack_no,x.epack_no,                        
+  x.slname,x.slname,x.sadd1,x.sadd2,x.sadd3,x.spin,x.scity,x.sstate,x.scountry,x.sphone1,                        
+  x.sphone2,x.invpacks,x.invkgs,x.invkgs,x.lotcode,  pd.Abbr,                      
+  x.scrdesc AS description,pd.div_logo ,pd.mark_mail,pd.iso_logo,pd.cinno, pd.gstinno,x.sup_gstinno,x.sup_stcode,x.hsn                 
+    from                        
+(select  
+        A.doc_no,A.doc_date, A.inv_date,A.vehicle_no,count(B.nopacks) as packs,A.total_kgs,  
+        B.inv_no,PP.add1 ,  PP.add2 ,PP.add3,PP.city,PP.pincode, PP.phone1,PP.phone2,                        
+        PP.fax, PP.email, PP.webaddr,PP.div_printname,PP.div_unitname, Fa.gstinno as sup_gstinno,              
+        Fa.gststatecode as sup_stcode, G.hsn,PP.gstinno as div_gstinno,PP.cinno,C.name area,D.name carrier,  
+    --convert(varchar,ig_bodt.spack_no)spack_no,   --B.sno,   
+    --convert(varchar,ig_bodt.epack_no)epack_no,        
+    case when isnull(del.slname,'')<>'' then    isnull(del.slname,'') else isnull(Fa.slname,'')end slname,                    
+    case when isnull(del.add1,'')<>''   then  isnull(del.add1,'') else isnull(Fa.add1,'') end as sadd1,  
+    case when isnull(del.add2,'')<>''   then  isnull(del.add2,'') else isnull(Fa.add2,'') end as sadd2,  
+    case when isnull(del.add3,'')<>''   then  isnull(del.add3,'') else isnull(Fa.add3,'') end as sadd3,
+    case when isnull(del.pin,'')<>''    then  isnull(del.pin,'') else isnull(Fa.pin,'') end as spin,
+    case when isnull(del.city,'')<>''   then  isnull(del.city,'') else isnull(Fa.city,'') end as scity,
+    case when isnull(del.state,'')<>''  then  isnull(del.state,'') else isnull(Fa.state,'') end as sstate,
+    case when isnull(del.country,'')<>''then  isnull(del.country,'') else isnull(Fa.country,'') end as scountry,    
+    case when isnull(del.phone1,'')<>'' then  isnull(del.phone1,'') else isnull(Fa.phone1,'') end as sphone1, 
+    case when isnull(del.phone2,'')<>'' then  isnull(del.phone2,'') else isnull(Fa.phone2,'') end as sphone2,      
+    F.qty as invkgs, 0 AS   invpacks,  0 AS lotcode, 0 as spack_no , 0 AS epack_no, G.scrdesc                     
+    --F.lotcode,--F.packs as invpacks,             
+      
+             
+from  
+    ig_woutpasshd A 
+    inner join ig_woutpassdt B on  A.divcode = B.divcode and A.doc_no = B.doc_no and A.doc_date = B.doc_date  
+    inner join pp_divmas PP on A.divcode = PP.divcode  
+    left outer join ig_area C on  A.area_code = C.area_code                       
+    left outer join ig_carrier D on  A.carrier_code = D.carrier_code  
+    inner join ig_winvhd E on B.divcode = E.divcode and B.inv_tye = E.inv_type and B.inv_no = E.invono  
+    --inner join ig_bodt ig_bodt on  
+    --    E.bo_type = ig_bodt.bo_type and  
+    --    E.bo_no = ig_bodt.bo_no                        
+    left outer join ig_delmas del on  E.party_code = del.slcode  
+ left outer join fa_slmas Fa on E.party_code = Fa.slcode                     
+    inner join ig_winvdt F on E.divcode = F.divcode and E.inv_type = F.inv_type and E.invono = F.invono and F.prod_code=B.product_code          
+        --and F.bo_sno=ig_bodt.sl_no                       
+      --  and B.uom=F.pack_type                        
+    inner join ig_scraptype G on  F.divcode = G.divcode and F.prod_code = G.scrtyp                 
+        where A.doc_no=@docno and A.doc_date=@docdt  and A.divcode=@divcode  
+group by A.doc_no,  
+    A.doc_date,A.inv_date,A.vehicle_no, --A.packs,  
+    A.total_kgs,B.nopacks,B.inv_no,PP.gstinno, PP.add1 ,PP.add2 ,PP.add3,  
+    PP.city, PP.pincode, PP.phone1,PP.phone2, PP.fax,PP.email, PP.webaddr, PP.div_printname,  
+    PP.div_unitname,PP.cinno,C.name , D.name ,Fa.pin,Fa.country,Fa.phone1,Fa.phone2,
+    del.slname, del.add1,del.add2,del.add3, del.pin,del.city,del.state,del.country,del.phone1,del.phone2,                         
+    F.qty , Fa.gstinno,Fa.gststatecode, G.hsn,G.scrdesc   ,Fa.slname  ,Fa.add1,Fa.add2,Fa.add3,Fa.city,Fa.state
+    --F.lotcode,     --F.packs,    --ig_bodt.spack_no,--ig_bodt.epack_no,               
+  )x left outer join pp_divmas pd on pd.divcode=@divcode 
+  
+  
+  go
+  
+    /*      
+  Created BY : Annamalai S     
+  Reason  : DLL report converted to Crystal     
+  Modified By : Annamalai S     
+  Modified Dt : 17-03-2021          
+  Reason  : Cancelled option added    
+KSP_Scarp_SalesDaybookCust '02','2020-04-01','2021-03-31','ALL','DSA0516','DSU0048' ,'N'           
+KSP_Scarp_SalesDaybookCust '02','2020-04-01','2021-03-31','FM','DSG0222','DSG0222' ,'N'           
+KSP_Scarp_SalesDaybookCust '01','2024-04-01','2024-06-30','ALL','D1A0391','D1T0168' ,'N'           
+*/            
+ALTER procedure KSP_Scarp_SalesDaybookCust              
+(              
+ @divcode as varchar(3),              
+ @fdate as varchar(12),              
+ @tdate as varchar(12),      
+ @InvTyp VARCHAR(5),            
+ @fcust as varchar(10),            
+ @tcust as varchar(10) ,    
+ @Caninvflg as varchar(3)   
+)              
+as              
+SET NOCOUNT ON;              
+BEGIN             
+  SELECT     
+   a.divcode,a.inv_type ,convert(numeric,right(a.invono,6)) as inv_no,a.del_date,a.party_code,d.slname as Cust ,            
+    isnull(d.tinno,'') tinno,isnull(c.uom,'') unit,  c.scrdesc AS product,b.prod_code,b.RATE AS RATE_EX ,             
+    isnull(b.amount,0) as matl_value, isnull(a.tax,0) as tax_amt,sum(isnull( b.CGSTAMT,0)) as CGSTAMT ,             
+    sum(isnull( b.SGSTAMT,0)) as SGSTAMT , sum(isnull( b.IGSTAMT,0)) as IGSTAMT, isnull(a.bed_amt,0) as bed_amt,             
+    isnull(b.CGSTPER,0) as CGSTPER,isnull(b.SGSTPER,0) as SGSTPER,isnull(b.IGSTPER,0) as IGSTPER,            
+    isnull(d.gstinno,0) as gstinno,isnull(d.gststatecode,0) as gststatecode,ISNULL(a.edu_cessamt,0) edu_cessamt,            
+    isnull(a.TCS_per,0) tcs_per,isnull(b.TCS_amt,0) tcs_amt,isnull(a.itamt,0) as itamt,  isnull(b.totalamt,0) as TOTALAMT,              
+    isnull(a.itscamt,0) itscamt,isnull(a.sc_amt,0)  scamt,isnull(b.others,0) others,isnull(a.roundoff,0) as rnd_off,             
+    sum(isnull(b.qty,0))  as kgs,taxtype=case when d.state_code=div.state_code  then 'VAT' else 'CST' end ,            
+    b.hsn,div.div_printname,div.div_unitname,           
+    (SELECT distinct einv.irn_no from ig_weinvoice einv where              
+   einv.divcode=a.divcode and einv.inv_type=a.inv_type  and einv.inv_no=a.invono and einv.date=a.INVDT          
+   and isnull(einv.irn_no,'')<>'' and isnull(einv.ACK_No,'')<>'' AND  isnull(ack_date,'')  <>''           
+   and   a.divcode=@divcode and a.del_date between @fdate  and @tdate  ) irn_no ,             
+   (select distinct einv.ACK_No from ig_weinvoice einv where            
+   einv.divcode=a.divcode and einv.inv_type=a.inv_type  and einv.inv_no=a.invono and einv.date=a.INVDT           
+   and isnull(einv.irn_no,'')<>'' and isnull(einv.ACK_No,'')<>'' AND  isnull(ack_date,'')<>''           
+   and   a.divcode=@divcode and a.del_date between @fdate  and @tdate  ) ACK_No ,             
+   (select distinct einv.ACK_date from ig_weinvoice einv where               
+   einv.divcode=a.divcode and einv.inv_type=a.inv_type  and einv.inv_no=a.invono and einv.date=a.INVDT          
+   and isnull(einv.irn_no,'')<>'' and isnull(einv.ACK_No,'')<>'' AND  isnull(ack_date,'')<>''           
+   and   a.divcode=@divcode and a.del_date between @fdate  and @tdate ) ACK_Date   --Into SS_Temp_SalesDaybook              
+  FROM     
+   ig_winvhd a     
+   INNER  join ig_winvdt b on a.divcode=b.divcode and a.inv_type=b.inv_type  and a.invono=b.invono             
+   left join IG_scraptype c  on  b.divcode=c.divcode and b.prod_code=c.scrtyp             
+   left outer  join fa_slmas d on a.party_code=d.slcode              
+   left OUTER join pp_divmas div on div.divcode=a.divcode       
+ WHERE      
+   a.divcode=@divcode and a.del_date between @fdate  and @tdate
+   AND A.PARTY_CODE BETWEEN @fcust AND @tcust      
+   and (a.inv_type=@InvTyp or 'All'=@InvTyp)  ---and (isnull(a.cancelled,'N') = @Caninvflg or 'A'=@Caninvflg)   
+  GROUP BY     
+    b.CGSTPER ,b.SGSTPER,b.IGSTPER ,d.gstinno,d.gststatecode,a.inv_type,a.invono             
+    ,a.del_date,a.party_code,d.slname ,c.scrdesc ,b.prod_code,b.RATE ,isnull(b.amount,0),              
+    isnull(a.tax,0)  , isnull(a.bed_amt,0) , ISNULL(a.edu_cessamt,0),isnull(b.TCS_amt,0),isnull(a.TOTALAMT,0) ,              
+    isnull(a.itscamt,0),  isnull(a.itamt,0),isnull(a.sc_amt,0), isnull(a.roundoff,0), d.state_code,div.state_code,            
+    isnull(d.tinno,''),  isnull(c.uom,''),a.TCS_per,b.totalamt,a.matl_value,b.others,b.amount,b.hsn, a.divcode,a.invdt,a.invono       
+    ,div.div_printname,div.div_unitname        
+  ORDER BY     
+   d.slname,a.invono,c.scrdesc             
+END             
+
+
+go
+
+--KSP_salesdaybook_customized '01','2018-09-01','2018-09-15','C2B0004','D2S0150','SS'    
+CREATE procedure KSP_salesdaybook_customized (    
+@DIVCODE VARCHAR(3),    
+@FDATE VARCHAR(20),    
+@TDATE VARCHAR(20),    
+@FSLCODE VARCHAR(8),    
+@TSLCODE VARCHAR(8),  
+@INVTYPE VARCHAR(3),  
+@Canflg as varchar(10)  
+)    
+AS    
+BEGIN    
+ if OBJECT_ID('SS_Temp_SalesDaybookCustomized') is not null drop table SS_Temp_SalesDaybookCustomized           
+ if @INVTYPE ='ALL'   
+  BEGIN      
+    select A.DIVCODE,a.inv_type ,a.invono inv_no,a.INVDT,a.del_date,a.party_code,d.slname as Cust,     
+    isnull(c.uom,'') unit,  c.scrdesc AS typedesc,c.scrdesc AS product,b.prod_code,b.RATE AS RATE_EX ,     
+    isnull(b.amount,0) as matl_value, isnull(a.tax,0) as tax_amt,sum(isnull( b.CGSTAMT,0)) as CGSTAMT ,     
+    sum(isnull( b.SGSTAMT,0)) as SGSTAMT , sum(isnull( b.IGSTAMT,0)) as IGSTAMT, isnull(a.bed_amt,0) as bed_amt,       
+    isnull(b.CGSTPER,0) as CGSTPER,isnull(b.SGSTPER,0) as SGSTPER,isnull(b.IGSTPER,0) as IGSTPER,    
+    isnull(d.gstinno,0) as gstinno,isnull(d.gststatecode,0) as gststatecode,ISNULL(a.edu_cessamt,0) edu_cessamt,    
+    isnull(b.TCS_amt,0) tcs_amt,isnull(a.itamt,0) as itamt,  isnull(b.totalamt,0) as TOTALAMT,      
+    isnull(a.itscamt,0) itscamt,isnull(a.sc_amt,0)  scamt,isnull(a.roundoff,0) as rnd_off, sum(isnull(b.qty,0))  as kgs,    
+    taxtype=case when d.state_code=div.state_code  then 'VAT' else 'CST' end       
+    Into SS_Temp_SalesDaybookCustomized     
+     from ig_winvhd a INNER  join ig_winvdt b on a.divcode=b.divcode and a.inv_type=b.inv_type  and a.invono=b.invono      
+     inner join IG_scraptype c  on  b.divcode=c.divcode and b.prod_code=c.scrtyp     
+     left outer  join fa_slmas d on a.party_code=d.slcode      
+     left OUTER join pp_divmas div on div.divcode=a.divcode       
+     where  a.del_date between @FDATE  and @TDATE AND A.PARTY_CODE BETWEEN @FSLCODE AND @TSLCODE      
+     AND A.DIVCODE =@DIVCODE and (isnull(a.cancelled,'N')= @Canflg or 'A'= @Canflg)  
+     Group By b.CGSTPER ,b.SGSTPER,b.IGSTPER ,d.gstinno,d.gststatecode,a.inv_type,a.invono  ,a.del_date,a.party_code,    
+     d.slname ,c.scrdesc ,b.prod_code,b.RATE ,isnull(b.amount,0),  isnull(a.tax,0)  , isnull(a.bed_amt,0) ,     
+     ISNULL(a.edu_cessamt,0),isnull(b.TCS_amt,0),isnull(b.TOTALAMT,0) ,  isnull(a.itscamt,0),      
+     isnull(a.itamt,0),isnull(a.sc_amt,0), isnull(a.roundoff,0), d.state_code,div.state_code,isnull(d.tinno,''),      
+     isnull(c.uom,''),a.totalamt,a.matl_value,b.amount,a.INVDT,A.DIVCODE order by a.invono,d.slname,c.scrdesc    
+  END    
+ else  
+  BEGIN  
+   select A.DIVCODE,a.inv_type ,a.invono inv_no,a.INVDT,a.del_date,a.party_code,d.slname as Cust,     
+   isnull(c.uom,'') unit,  c.scrdesc AS typedesc,c.scrdesc AS product,b.prod_code,b.RATE AS RATE_EX ,     
+   isnull(b.amount,0) as matl_value, isnull(a.tax,0) as tax_amt,sum(isnull( b.CGSTAMT,0)) as CGSTAMT ,     
+   sum(isnull( b.SGSTAMT,0)) as SGSTAMT , sum(isnull( b.IGSTAMT,0)) as IGSTAMT, isnull(a.bed_amt,0) as bed_amt,       
+   isnull(b.CGSTPER,0) as CGSTPER,isnull(b.SGSTPER,0) as SGSTPER,isnull(b.IGSTPER,0) as IGSTPER,    
+   isnull(d.gstinno,0) as gstinno,isnull(d.gststatecode,0) as gststatecode,ISNULL(a.edu_cessamt,0) edu_cessamt,    
+   isnull(b.TCS_amt,0) tcs_amt,isnull(a.itamt,0) as itamt,  isnull(b.totalamt,0) as TOTALAMT,      
+   isnull(a.itscamt,0) itscamt,isnull(a.sc_amt,0)  scamt,isnull(a.roundoff,0) as rnd_off, sum(isnull(b.qty,0))  as kgs,    
+   taxtype=case when d.state_code=div.state_code  then 'VAT' else 'CST' end       
+   Into SS_Temp_SalesDaybookCustomized     
+   from ig_winvhd a INNER  join ig_winvdt b on a.divcode=b.divcode and a.inv_type=b.inv_type  and a.invono=b.invono      
+   inner join IG_scraptype c  on  b.divcode=c.divcode and b.prod_code=c.scrtyp     
+   left outer  join fa_slmas d on a.party_code=d.slcode      
+   left OUTER join pp_divmas div on div.divcode=a.divcode       
+   where  a.del_date between @FDATE  and @TDATE AND A.PARTY_CODE BETWEEN @FSLCODE AND @TSLCODE     
+   AND A.DIVCODE =@DIVCODE  and a.inv_type=@INVTYPE and (isnull(a.cancelled,'N')= @Canflg or 'A'= @Canflg)  
+   Group By b.CGSTPER ,b.SGSTPER,b.IGSTPER ,d.gstinno,d.gststatecode,a.inv_type,a.invono  ,a.del_date,a.party_code,    
+   d.slname ,c.scrdesc ,b.prod_code,b.RATE ,isnull(b.amount,0),  isnull(a.tax,0)  , isnull(a.bed_amt,0) ,     
+   ISNULL(a.edu_cessamt,0),isnull(b.TCS_amt,0),isnull(b.TOTALAMT,0) ,  isnull(a.itscamt,0),      
+   isnull(a.itamt,0),isnull(a.sc_amt,0), isnull(a.roundoff,0), d.state_code,div.state_code,isnull(d.tinno,''),      
+   isnull(c.uom,''),a.totalamt,a.matl_value,b.amount,a.INVDT,A.DIVCODE order by a.invono,d.slname,c.scrdesc    
+  END  
+END
+
+
+
+go  
+
+
+CREATE TABLE [dbo].[scrprecpt](
+	[recptno] [decimal](3, 0) NULL,
+	[recptdt] [datetime] NULL,
+	[depcode] [varchar](2) NULL,
+	[depname] [varchar](30) NOT NULL,
+	[scrdesc] [varchar](50) NULL,
+	[uom] [varchar](5) NULL,
+	[qty] [decimal](38, 2) NULL,
+	[scrtyp] [varchar](10) NULL
+) ON [PRIMARY]
+GO
+
+ 
+create table [dbo].[ig_wrechd](
+	[divcode] [varchar](2) not null,
+	[tc] [decimal](2, 0) null,
+	[recptno] [decimal](3, 0) not null,
+	[recptdt] [datetime] not null,
+	[depcode] [varchar](3) not null,
+ constraint [pk_ig_wrechd] primary key clustered 
+(
+	[divcode] asc,
+	[recptno] asc,
+	[recptdt] asc,
+	[depcode] asc
+)with (pad_index = off, statistics_norecompute = off, ignore_dup_key = off, allow_row_locks = on, allow_page_locks = on) on [primary]
+) on [primary]
+go
+
+
+
+create table [dbo].[ig_wrecdt](
+	[divcode] [varchar](2) not null,
+	[tc] [decimal](2, 0) null,
+	[recptno] [decimal](3, 0) not null,
+	[recptdt] [datetime] not null,
+	[sno] [decimal](3, 0) not null,
+	[scrtyp] [varchar](10) not null,
+	[qty] [numeric](15, 3) null,
+	[uom] [varchar](5) null,
+	[scrdesc] [varchar](50) null,
+	[value] [decimal](12, 2) null,
+ constraint [pk_ig_wrecdt] primary key clustered 
+(
+	[divcode] asc,
+	[recptno] asc,
+	[recptdt] asc,
+	[sno] asc,
+	[scrtyp] asc
+)with (pad_index = off, statistics_norecompute = off, ignore_dup_key = off, allow_row_locks = on, allow_page_locks = on) on [primary]
+) on [primary]
+go
+
+
+CREATE TABLE [dbo].[stkscrp](
+	[SCRTYP] [varchar](10) NULL,
+	[UOM] [varchar](5) NULL,
+	[OP] [decimal](38, 2) NULL,
+	[REC1] [decimal](38, 2) NULL,
+	[iss1] [decimal](38, 3) NULL,
+	[CLOS] [decimal](38, 2) NULL,
+	[Ajt1] [numeric](15, 3) NULL,
+	[scrdesc] [varchar](50) NULL
+) ON [PRIMARY]
+GO
+
+/*    
+KSP_ScrapStockStatment '01','2022-05-22','2022-05-22','S00002','S00130'     
+*/     
+CREATE proc KSP_ScrapStockStatment      
+(      
+@Divcode Varchar(2),      
+@Fdate Varchar(10),      
+@Tdate Varchar(10),      
+@FProductCode Varchar(10),      
+@TProductCode Varchar(10)      
+)      
+as      
+insert into stkscrp (scrtyp,scrdesc,uom,op,rec1,iss1,clos,ajt1)      
+    
+SELECT X.SCRTYP,x.scrdesc,x.UOM,(SUM(X.REC)+sum(ajt))-SUM(X.ISS) AS OP,SUM(X.REC1) AS REC1,SUM(X.iss1) AS iss1,      
+(SUM(X.REC)+sum(ajt)+SUM(X.REC1)+sum(ajt1))-(SUM(X.ISS)+SUM(X.iss1)) AS CLOS,sum(ajt1) as Ajt FROM       
+(SELECT B.SCRTYP,c.scrdesc,c.UOM,SUM(isnull(B.QTY,0)) AS REC,0 AS ISS,0 AS REC1,0 AS iss1,0 as Ajt,0 as Ajt1 FROM IG_WRECDT B      
+inner join IG_SCRAPTYPE C on B.divcode = C.divcode  AND B.SCRTYP=C.SCRTYP where  B.DIVCODE =  @Divcode AND B.RECPTDT < @Fdate       
+AND C.SCRTYP >= @FProductCode AND C.SCRTYP<=  @TProductCode and B.qty>0      
+GROUP BY B.SCRTYP,c.scrdesc,c.UOM       
+Union All       
+select PROD_CODE,c.scrdesc,c.UOM,0 AS REC,sum(b.qty) AS ISS,0 AS REC1,0 AS iss1,0 as Ajt,0 as Ajt1 from ig_winvhd a       
+inner join ig_winvdt b on a.divcode = b.divcode and  A.INVONO=B.INVONO and a.inv_type=b.inv_type       
+inner join IG_SCRAPTYPE C on  b.divcode = c.divcode AND B.PROD_CODE=C.SCRTYP   WHERE a.DIVCODE =  @Divcode AND a.invdt<@Fdate      
+AND  C.SCRTYP >= @FProductCode AND C.SCRTYP<= @TProductCode       
+GROUP BY PROD_CODE,c.scrdesc,c.UOM       
+Union All SELECT B.SCRTYP,c.scrdesc,c.UOM,0 AS REC,0 AS ISS,SUM(isnull(B.QTY,0)) AS REC1,0 AS iss1,0 as Ajt,0 as Ajt1 FROM IG_WRECDT B       
+inner join IG_SCRAPTYPE C on  B.divcode = C.divcode  AND B.SCRTYP=C.SCRTYP       
+WHERE  B.DIVCODE =  @Divcode AND B.RECPTDT Between @Fdate and @Tdate  AND C.SCRTYP >= @FProductCode AND C.SCRTYP<=  @TProductCode and B.qty>0      
+GROUP BY B.SCRTYP,c.scrdesc,c.UOM        
+Union All select PROD_CODE,c.scrdesc,c.UOM,0 AS REC,0 AS ISS,0 AS REC1,sum(b.qty) as iss1,0 as Ajt,0 as Ajt1      
+from ig_winvhd a        
+inner join ig_winvdt b on a.divcode = b.divcode and  A.INVONO=B.INVONO and a.inv_type=b.inv_type       
+inner join IG_SCRAPTYPE C on  b.divcode = c.divcode AND B.PROD_CODE=C.SCRTYP       
+WHERE  a.divcode =@Divcode and  a.invdt Between @Fdate and @Tdate AND C.SCRTYP >= @FProductCode AND C.SCRTYP<= @TProductCode      
+GROUP BY PROD_CODE,c.scrdesc,c.UOM       
+Union All       
+SELECT B.Scrap,c.scrdesc,c.UOM,0 AS REC,0 AS ISS,0 AS REC1,0 AS iss1,sum(qty) as Ajt,0 as Ajt1       
+FROM ig_wadustment B      
+inner join IG_SCRAPTYPE C on  B.divcode = C.divcode  AND B.Scrap=C.SCRTYP WHERE B.DIVCODE =  @Divcode        
+AND B.date < @Fdate AND C.SCRTYP >= @FProductCode AND C.SCRTYP<=  @TProductCode AND B.Scrap=C.SCRTYP and B.qty<>0      
+GROUP BY B.Scrap,c.scrdesc,c.UOM      
+Union All SELECT B.Scrap,c.scrdesc,c.UOM,0 AS REC,0 AS ISS,0 AS REC1,0 AS iss1,0 as Ajt,sum(qty) as Ajt1      
+FROM ig_wadustment B inner join IG_SCRAPTYPE C on  B.divcode = C.divcode  AND B.Scrap=C.SCRTYP        
+WHERE   B.DIVCODE =  @Divcode  AND B.date Between @Fdate and @Tdate AND C.SCRTYP >= @FProductCode AND C.SCRTYP<=  @TProductCode       
+AND B.Scrap=C.SCRTYP and B.qty>0 GROUP BY B.Scrap,c.scrdesc,c.UOM       
+) X GROUP BY X.SCRTYP,x.scrdesc,x.UOM     
+having (SUM(X.REC)+sum(ajt))-SUM(X.ISS)>0 or SUM(X.REC1)> 0 or SUM(X.iss1)>0    
+--having (SUM(X.REC)+sum(ajt)+SUM(X.REC1)+sum(ajt1))-(SUM(X.ISS)+SUM(X.iss1))<>0      
+ORDER BY X.SCRTYP 
+
+
+go 
+
+
+CREATE TABLE [dbo].[ig_wadustment](
+	[divcode] [varchar](2) NULL,
+	[Docno] [numeric](8, 0) NULL,
+	[date] [datetime] NULL,
+	[Scrap] [varchar](6) NULL,
+	[Qty] [numeric](12, 3) NULL
+) ON [PRIMARY]
+GO
+
+CREATE proc Ksp_ScrapStockonDate    
+(    
+@divcode varchar(2),    
+@yfdate varchar(15),    
+@yldate varchar(15),    
+@pdate varchar(15),    
+@fItem varchar(20),    
+@TItem varchar(20)    
+)    
+as    
+SELECT X.SCRTYP,x.scrdesc,x.UOM,(SUM(X.REC)+sum(ajt))-SUM(X.ISS) AS OP,'KUMARAGIRI SPINNERSS (P) LTD.,' Div_Printname ,   
+(SUM(X.REC)+sum(ajt))-(SUM(X.ISS)) AS CLOSSTK , sum(RecVal)+sum(adjVal)-sum(IssVal) CloseVal FROM     
+(SELECT B.SCRTYP,c.scrdesc,c.UOM,SUM(isnull(B.QTY,0)) AS REC,0 AS ISS,0 as Ajt,  
+sum(b.Value) RecVal,0 IssVal,0 adjVal FROM IG_WRECDT B inner join IG_SCRAPTYPE C on B.divcode = C.divcode  AND B.SCRTYP=C.SCRTYP where  B.DIVCODE =  '01' AND B.RECPTDT between @yfdate and @yldate  AND B.RECPTDT between @yfdate and @pdate    AND C.SCRTYP >
+= @fItem AND C.SCRTYP<=    
+@tItem and B.qty>0 GROUP BY B.SCRTYP,c.scrdesc,c.UOM      
+Union All   
+select PROD_CODE,c.scrdesc,c.UOM,0 AS REC,sum(b.qty) AS ISS,0 as Ajt,0 RecVal ,sum(b.AMOUNT) IssVal,0 AdjVal from ig_winvhd a  inner join ig_winvdt b on a.divcode = b.divcode and  A.INVONO=B.INVONO inner join IG_SCRAPTYPE C on  b.divcode = c.divcode AND B
+.PROD_CODE=C.SCRTYP   WHERE a.DIVCODE =  '01' AND a.invdt between @yfdate and @yldate     
+AND a.invdt between @yfdate and @pdate  AND  C.SCRTYP >= @fItem AND C.SCRTYP<= @tItem GROUP BY PROD_CODE,c.scrdesc,c.UOM     
+Union All   
+SELECT B.Scrap,c.scrdesc,c.UOM,0 AS REC,0 AS ISS,sum(qty) as Ajt,0 RecVal ,0 IssVal  , 0 adjVal FROM ig_wadustment B inner join IG_SCRAPTYPE C on  B.divcode = C.divcode  AND B.Scrap=C.SCRTYP WHERE B.DIVCODE =  '01'  AND     
+B.date between @yfdate and @pdate  AND C.SCRTYP >= @fItem AND C.SCRTYP<=  @tItem AND B.Scrap=C.SCRTYP and B.qty>0 GROUP BY B.Scrap,c.scrdesc,c.UOM) X GROUP BY X.SCRTYP,x.scrdesc,x.UOM ORDER BY X.SCRTYP    
+  
+GO
+
+create PROCEDURE [dbo].[Ksp_Scrapsales_rate]      
+(                    
+ @DIVCODE VARCHAR(2),      
+ @FDATE VARCHAR(12),      
+ @TDATE VARCHAR(12),      
+ @FSCRAPTYPE VARCHAR(5),      
+ @TSCRAPTYPE VARCHAR(5)      
+)                      
+AS                       
+BEGIN      
+ select * from  
+ (select hd.INVDT,dt.PROD_CODE,s.scrdesc,slname,RATE,d.DIV_PRINTNAME,d.DIV_UNITNAME,hd.divcode,hd.PARTY_CODE from IG_WINVHD hd      
+ INNER JOIN IG_WINVDT dt on hd.INVONO=dt.INVONO and hd.INV_TYPE=dt.INV_TYPE and hd.DIVCODE=dt.DIVCODE      
+ INNER JOIN ig_scraptype S on s.scrtyp=dt.PROD_CODE and s.hsn=dt.HSN and s.divcode=dt.DIVCODE      
+ INNER JOIN FA_SLMAS F ON F.slcode=HD.PARTY_CODE    
+ LEFT JOIN PP_DIVMAS D ON D.DIVCODE = hd.DIVCODE      
+ where hd.INVDT between @FDATE and @TDATE and S.scrtyp BETWEEN @FSCRAPTYPE AND @TSCRAPTYPE AND HD.DIVCODE=@DIVCODE and  
+ hd.INVDT =( select MAX(invdt) from IG_WINVHD ha  
+ INNER JOIN IG_WINVDT dt on ha.INVONO=dt.INVONO and ha.INV_TYPE=dt.INV_TYPE and ha.DIVCODE=dt.DIVCODE    
+ where ha.PARTY_CODE=hd.PARTY_CODE and dt.PROD_CODE=dt.PROD_CODE and dt.divcode=ha.divcode )  
+ ) a order by invdt,slname  
+END    
+
+
+go  
+/*     
+ Ksp_Delivery_Challan_SS '01','23000005','23000005','SC'  ,'172.16.16.89'  
+*/    
+alter PROCEDURE Ksp_Delivery_Challan_SS  
+(            
+ @DIVCODE VARCHAR(2),  
+ @FINV_NO VARCHAR(10),  
+ @TINV_NO VARCHAR(10),  
+ @INV_TYPE VARCHAR(10) ,  
+ @TempTable varchar(25)  
+    
+)            
+AS  
+BEGIN            
+SELECT  
+pd.DIVCODE as p_DIVCODE,pd.DIVNAME as p_DIVNAME,pd.cinno as p_cinno,pd.ADD1 as p_ADD1,pd.ADD2 as p_ADD2,  
+pd.ADD3 as p_ADD3,pd.CITY as p_CITY,pd.statename as p_state,    
+pd.PINCODE as p_PINCODE,pd.PHONE3 as p_PHONE1,pd.PHONE2 as p_PHONE2,pd.FAX as p_FAX,pd.mark_mail as p_EMAIL,            
+pd.WEBADDR as p_WEBADDR,pd.CGSTDT as p_CGSTDT,pd.CGST as p_CGST,pd.RANGE as p_RANGE,pd.DIVISION as p_DIVISION,            
+pd.COMM_CODE as p_COMM_CODE,pd.PAN as p_PAN,pd.TINNO as p_TINNO,pd.ecc as p_ecc,pd.DIVNAME,pd.DIV_PRINTNAME,            
+pd.DIV_UNITNAME,(select DIV_LOGO FROM pp_divmas WHERE DIVCODE=@DIVCODE)DIV_LOGO,pd.gstinno AS p_gstinno,  
+pd.gststatecode as p_gststcode, f.gstinno f_gstinno,f.gststatecode AS f_gststatecode,pd.COLLECTORATE,            
+t.scrdesc AS prod_desc,left(hsn.code,4) AS hsn,t.hsn AS item_hsn,hsn.DESCRIPTION,  
+a.INV_TYPE,a.INVONO Inv_No,a.INVDT Date,            
+--isnull(pd.YarnInvPrefix,'')+ISNULL(INVTYPE.invprinthead,'')+'/'+(SELECT isnull(SUBSTRING( MAX(AYEAR),3,LEN(MAX(AYEAR))),'') FROM PP_YEAR)+'/'+            
+--right(a.INVONO,5) as inv_noPrefix,           
+--isnull(pd.YarnInvPrefix,'') AS inv_prefix,isnull(pd.YarnInvPrefix,'')+          
+        
+-- right(a.INVONO,5) as inv_noPrefix,       
+       
+ case when a.INV_TYPE = ('SC')  then        
+convert(varchar,  'KT-'+RIGHT(A.INVoNO,3))          
+else      
+ Convert(varchar,convert(numeric,RIGHT(A.INVoNO,5)))   END inv_noPrefix,         
+--ISNULL(pd.HODivname,'') AS ho_add1,ISNULL(pd.HOADD1,'')as ho_add2,ISNULL(pd.HOCity,'')+ISNULL(pd.HOState,'')+'-'+ISNULL(pd.HOPin,'') AS ho_add3,            
+ISNULL(pd.HODivname,'') AS ho_add1,ISNULL(pd.HOADD1,'')as ho_add2,   
+ISNULL(pd.HOADD2,'')+','+ISNULL(pd.HOCity,'')+'-'+ISNULL(pd.HOPin,'')+','+ISNULL(pd.HOState,'') AS ho_add3, pd.HOEmail,pd.HOPhone,      
+0.00 AS cashDiscountAmt,'' AS LOTCODE,            
+case when a.rcm ='Y' then 'YES' Else 'NO' End rcm,        
+f.slcode as f_slcode,  --    a.EDUCESS_AMT,a.HSCESS_AMT,          
+f.slname AS f_slname,isnull(f.add1,'') AS f_add1,isnull(f.add2,'') AS f_add2,isnull(f.add3,'') AS f_add3,isnull(f.city,'') AS f_city,  
+isnull(f.pin,'') AS f_pin,f.state AS f_stateOld,f.country AS f_country,f.tngst AS f_tngst,f.tngstdt AS f_tngstdt,f.TINNO AS f_TINNO,f.pan as f_pan,            
+b.PROD_CODE AS PRODUCT_CODE,t.UOM,            
+k.NAME,k.BRANCH,k.ADD1,k.ADD2,k.ADD3,isnull(area.NAME,'') AS d_cname,            
+isnull(k.IFSCCode,'') as IFSCCode,  isnull(k.acno,'') as acno,            
+b.rate,b.QTY Nett_kgs,0 packs,isnull(b.AMOUNT,0.00) as itemTaxableValue,b.AMOUNT as itemValue,a.TOTALAMT as itemTotalAmt,            
+b.CESS_AMT,b.cgstper,isnull(b.cgstamt,0.00) AS cgstamt,b.sgstper,isnull(b.sgstamt,0.00) AS sgstamt,b.igstper,  
+isnull(b.igstamt,0.00) AS igstamt,a.TAX_CODE,b.BED_PER,            
+a.CEX_INV_TYPE,a.PAY_MODE,a.DEL_DATE,a.CREDIT_DAY AS crdays,a.CARR_CODE, a.LR_NUMBER AS lrno, a.LRDATE,           
+      
+f.slname AS consignee_name,      
+--f.gstinno AS consignee_gstinno,   
+--isnull(a.cons_add1,'') AS consignee_add1,isnull(a.cons_add2,'') AS consignee_add2,isnull(a.cons_add3,'') AS consignee_city,isnull(a.cons_add4,'') AS consignee_add4,            
+--isnull(fst.gststatecode,0) AS consignee_statecode,            
+--isnull(fst.NAME,'') AS consignee_statename, '' consignee_pin,f.pan as cosnsignee_Pan,      
+      
+a.PREP_TIME,a.REM_TIME,a.remarks,a.MATL_VALUE,a.BED_AMT,  
+b.st_per,a.bed_amt,b.bed_per,b.AED_PER,a.AED_AMT,b.SC_PER,a.SC_AMT,a.TAX AS taxAmt,a.TOTALAMT,a.VEHICLENO VEHICLE_NO,  
+a.EDU_CESSAMT,a.LESS_DUTY,a.CESS_AMT,a.roundoff,a.others,            
+a.hs_CessAmt,a.TCs_per,a.tcs_amt,a.cgstamt AS headcgstamt,a.sgstamt AS headsgstamt,a.igstamt AS headigstamt,a.Bags_Det,            
+a.carr_code, car.name  AS carrier_name,            
+(CASE WHEN a.PAY_MODE='D' THEN 'Direct' WHEN a.PAY_MODE='A' THEN 'Demand Acceptence' when a.PAY_MODE='P' THEN 'Demand Payment' END)PayTerm_Desc,          
+INVTYPE.invprinthead,INVTYPE.[DESCRIPTION] AS invType_description, a.REM_TIME,l.slname as agent,'' as po_no,    
+'' as po_date,0 as freight,0  as insurance         ,    
+(select max(irn_no) from  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and    
+einv.inv_type=a.inv_type and einv.date=a.INVDT and  isnull(einv.irn_no,'')<>'') irno      
+ ,(select max(ack_no)  ack_no  from  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and   
+ einv.inv_type=a.inv_type and einv.date=a.INVDT and  isnull(einv.irn_no,'')<>'') ackno      
+ ,(select max(ack_date) ack_date from  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and   
+ einv.inv_type=a.inv_type and einv.date=a.INVDT and  isnull(einv.irn_no,'')<>'') ackdt      
+ ,(select QrcodeImg from  
+  IG_WEinvoice einv where einv.divcode=a.divcode and einv.inv_no=a.INVONO and  einv.inv_type=a.inv_type ) QrImg,      
+    
+case when isnull(a.cons_add1 ,'') <> '' then isnull(a.cons_add1,'') else isnull(f.add1,'') end AS consignee_add1,        
+case when isnull(a.cons_add2 ,'') <> '' then isnull(a.cons_add2,'')  else isnull(f.add2,'') end AS consignee_add2,          
+case when isnull(a.cons_add4 ,'') <> '' then isnull(a.cons_add4,'')  else ISNULL(f.add3,'') end AS consignee_add3,          
+case when isnull(a.cons_add3 ,'') <> '' then isnull(a.cons_add3,'')  else isnull(f.city,'') end AS consignee_city,        
+case when isnull(f.pin,'') <> '' then isnull(f.pin,'')  else  isnull(f.pin,'') end AS consignee_pin,        
+case when isnull(f.state ,'') <> '' then isnull((select isnull(dd.name,'') from IG_STATE dd where f.GSTSTATECODE=dd.GSTSTATECODE ),'')   
+else isnull(f.state,'') end AS consignee_statename,      
+case when isnull(f.gstinno ,'') <> '' then isnull(f.gstinno ,'')  else f.gstinno  end AS consignee_gstinno,        
+case when isnull(fst.gststatecode ,'') <> '' then isnull(fst.gststatecode,'')  else isnull(fst.gststatecode,'') end AS consignee_statecode,       
+case when isnull(f.pan ,'') <> '' then isnull(f.pan,'')  else  isnull(f.pan,'') end AS consignee_pan ,  
+f.phone1 as fphone,f.email as femail  ,cc.printhead PrintHd ,cc.invsno  invsno   
+        
+FROM  -- ig_winvhd a,ig_winvdt m,ig_scraptype c,fa_slmas d,ig_Carrier f, pp_divmas p          
+ig_winvhd a            
+INNER JOIN ig_winvdt b ON b.DIVCODE = a.DIVCODE AND b.INV_TYPE = a.INV_TYPE AND b.INVONO = a.INVONO            
+INNER JOIN PP_DIVMAS pd ON pd.DIVCODE = a.DIVCODE            
+left JOIN IG_INVTYPE INVTYPE ON INVTYPE.DIVCODE=a.DIVCODE AND INVTYPE.INV_TYPE=a.INV_TYPE  AND  INVTYPE.DIVCODE =  pd.divcode            
+left join ig_scraptype t ON b.PROD_CODE=t.scrtyp AND b.DIVCODE=t.DIVCODE     
+left JOIN ig_HSNCODE hsn ON hsn.CODE=b.HSN  AND  hsn.CODE = t.hsn     
+INNER JOIN FA_SLMAS f ON f.slcode=a.PARTY_CODE            
+LEFT OUTER JOIN FA_SLMAS L ON L.slcode=a.party_CODE            
+left JOIN ig_state fst  ON fst.gststatecode=f.gststatecode  
+LEFT OUTER JOIN IG_BANK k ON  k.name =   a.BANK    
+left JOIN IG_AREA area ON area.AREA_CODE=a.despatch_to     
+left outer join ig_carrier car on car.carrier_code =a.CARR_CODE            
+LEFT OUTER JOIN IG_NOTIFY n ON n.NOTIFY_CODE=a.CEX_INV_TYPE     
+LEFT JOIN TEMP_SSALESPRINTTYPE CC ON CC.INV_TYPE = a.INV_TYPE AND CC.INV_NO = a.INVONO AND CC.DIVCODE=A.DIVCODE and CC.ipad   =@TempTable     
+WHERE    
+    a.divcode = @divcode and a.INVONO >= @FINV_NO and a.INVONO <= @TINV_NO and a.INV_TYPE = @INV_TYPE            
+ ORDER BY   
+    a.invono ,cc.Invsno,b.INVSNO   
+END   
+   
+  
+       
+  
+    
+  
+    
+	
+	

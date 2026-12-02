@@ -1,0 +1,2 @@
+
+  alter table ig_wparam add Tax_incl_Tcs_Amt varchar(1)

@@ -1,0 +1,35 @@
+CREATE TABLE [dbo].[stkscrp](	
+        [SCRTYP] [varchar](10) NULL,
+        [scrdesc] [varchar](500) NULL,
+	[UOM] [varchar](5) NULL,
+	[OP] [decimal](38, 2) NULL,
+	[REC1] [decimal](38, 2) NULL,
+	[iss1] [decimal](38, 3) NULL,
+	[CLOS] [decimal](38, 2) NULL,
+	[Ajt1] [numeric](15, 3) NULL
+) ON [PRIMARY]
+
+GO
+
+
+CREATE TABLE [ig_wadustment] (
+	[divcode] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL ,
+	[Docno] [numeric](8, 0) NULL ,
+	[date] [datetime] NULL ,
+	[Scrap] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL ,
+	[Qty] [numeric](12, 3) NULL 
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [dbo].[scrprecpt](
+	[recptno] [decimal](3, 0) NULL,
+	[recptdt] [datetime] NULL,
+	[depcode] [varchar](3) NULL,
+	[depname] [varchar](30) NOT NULL,
+	[scrtyp] [varchar](10) NOT NULL,
+	[scrdesc] [varchar](50) NULL,
+	[uom] [varchar](5) NULL,
+	[qty] [decimal](38, 2) NULL
+) ON [PRIMARY]
+
+GO

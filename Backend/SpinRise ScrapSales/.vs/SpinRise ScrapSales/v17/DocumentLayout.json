@@ -1,0 +1,117 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|d:\\my project\\spinrise scrap sales\\spinrise\\development\\backend\\spinrise scrapsales\\spinrisescrapsales.api\\controllers\\reportscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|solutionrelative:spinrisescrapsales.api\\controllers\\reportscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8ACFCAF8-C042-4192-A93A-29E6BE86028A}|SpinRiseScrapSales.Infrastructure\\SpinRiseScrapSales.Infrastructure.csproj|d:\\my project\\spinrise scrap sales\\spinrise\\development\\backend\\spinrise scrapsales\\spinrisescrapsales.infrastructure\\repositories\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8ACFCAF8-C042-4192-A93A-29E6BE86028A}|SpinRiseScrapSales.Infrastructure\\SpinRiseScrapSales.Infrastructure.csproj|solutionrelative:spinrisescrapsales.infrastructure\\repositories\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8ACFCAF8-C042-4192-A93A-29E6BE86028A}|SpinRiseScrapSales.Infrastructure\\SpinRiseScrapSales.Infrastructure.csproj|d:\\my project\\spinrise scrap sales\\spinrise\\development\\backend\\spinrise scrapsales\\spinrisescrapsales.infrastructure\\repositories\\companyrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8ACFCAF8-C042-4192-A93A-29E6BE86028A}|SpinRiseScrapSales.Infrastructure\\SpinRiseScrapSales.Infrastructure.csproj|solutionrelative:spinrisescrapsales.infrastructure\\repositories\\companyrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|d:\\my project\\spinrise scrap sales\\spinrise\\development\\backend\\spinrise scrapsales\\spinrisescrapsales.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|solutionrelative:spinrisescrapsales.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|d:\\my project\\spinrise scrap sales\\spinrise\\development\\backend\\spinrise scrapsales\\spinrisescrapsales.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|solutionrelative:spinrisescrapsales.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|d:\\my project\\spinrise scrap sales\\spinrise\\development\\backend\\spinrise scrapsales\\spinrisescrapsales.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E477F34-A90D-4A96-817E-2B20BE663257}|SpinRiseScrapSales.Api\\SpinRiseScrapSales.Api.csproj|solutionrelative:spinrisescrapsales.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ReportsController.cs",
+              "DocumentMoniker": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\Controllers\\ReportsController.cs",
+              "RelativeDocumentMoniker": "SpinRiseScrapSales.Api\\Controllers\\ReportsController.cs",
+              "ToolTip": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\Controllers\\ReportsController.cs",
+              "RelativeToolTip": "SpinRiseScrapSales.Api\\Controllers\\ReportsController.cs",
+              "ViewState": "AgIAAGsAAAAAAAAAAAAUwBkAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-27T15:55:39.759Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "UserRepository.cs",
+              "DocumentMoniker": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Infrastructure\\Repositories\\UserRepository.cs",
+              "RelativeDocumentMoniker": "SpinRiseScrapSales.Infrastructure\\Repositories\\UserRepository.cs",
+              "ToolTip": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Infrastructure\\Repositories\\UserRepository.cs",
+              "RelativeToolTip": "SpinRiseScrapSales.Infrastructure\\Repositories\\UserRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACAAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-25T17:39:22.641Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "CompanyRepository.cs",
+              "DocumentMoniker": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Infrastructure\\Repositories\\CompanyRepository.cs",
+              "RelativeDocumentMoniker": "SpinRiseScrapSales.Infrastructure\\Repositories\\CompanyRepository.cs",
+              "ToolTip": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Infrastructure\\Repositories\\CompanyRepository.cs",
+              "RelativeToolTip": "SpinRiseScrapSales.Infrastructure\\Repositories\\CompanyRepository.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-25T17:39:18.903Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "SpinRiseScrapSales.Api\\Properties\\launchSettings.json",
+              "ToolTip": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\Properties\\launchSettings.json",
+              "RelativeToolTip": "SpinRiseScrapSales.Api\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-25T16:32:09.557Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\appsettings.json",
+              "RelativeDocumentMoniker": "SpinRiseScrapSales.Api\\appsettings.json",
+              "ToolTip": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\appsettings.json",
+              "RelativeToolTip": "SpinRiseScrapSales.Api\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAABDAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-25T16:32:01.742Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\Program.cs",
+              "RelativeDocumentMoniker": "SpinRiseScrapSales.Api\\Program.cs",
+              "ToolTip": "D:\\My Project\\SpinRise Scrap Sales\\SpinRise\\Development\\Backend\\SpinRise ScrapSales\\SpinRiseScrapSales.Api\\Program.cs",
+              "RelativeToolTip": "SpinRiseScrapSales.Api\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAyAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-25T16:26:12.373Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

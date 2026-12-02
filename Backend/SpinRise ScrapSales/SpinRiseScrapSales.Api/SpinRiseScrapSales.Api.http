@@ -1,0 +1,16 @@
+@SpinRiseScrapSales.Api_HostAddress = http://localhost:5083
+
+GET {{SpinRiseScrapSales.Api_HostAddress}}/api/Login/companies
+Accept: application/json
+
+###
+
+GET {{SpinRiseScrapSales.Api_HostAddress}}/api/Login/divisions
+Accept: application/json
+
+###
+
+GET {{SpinRiseScrapSales.Api_HostAddress}}/api/Login/finyear?date=2026-11-25
+Accept: application/json
+
+###

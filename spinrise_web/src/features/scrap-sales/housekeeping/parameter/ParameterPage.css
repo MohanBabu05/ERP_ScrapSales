@@ -1,0 +1,4 @@
+/* Compact form, so the whole Parameter fits the window without scrolling. */
+.scrap-param .ant-form-item-label {
+  padding-bottom: 2px;
+}

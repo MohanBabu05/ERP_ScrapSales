@@ -1,0 +1,12 @@
+alter table IG_WRECDT add Rate numeric(9,2)
+go
+alter table IG_WRECDT add Value numeric(9,2)
+go
+
+alter table IG_WPARAM add  Cgst_Roff int
+go
+
+alter table IG_WPARAM add  sgst_Roff int
+go
+
+alter table IG_WPARAM add  igst_Roff int

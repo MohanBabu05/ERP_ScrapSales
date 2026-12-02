@@ -1,0 +1,110 @@
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* ── App-wide button + form standard, copied from Spinrise spinrise-web/src/index.css ──
+   Primary = the toolbar's "Add" blue gradient, danger = the "Delete" red gradient, default
+   (Cancel / Close) = the barely-there white gradient; hover / active lift like the toolbar
+   buttons. The standalone login keeps its own button (removed at merge). */
+.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):not(.ant-btn-disabled):not(.login-submit-btn) {
+  background:   linear-gradient(180deg, #5B8DEF 0%, #4676D7 100%) !important;
+  border-color: #3F6FD0 !important;
+  box-shadow:   0 2px 6px rgba(70, 118, 215, 0.18) !important;
+  transition:   filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled) {
+  background:   linear-gradient(180deg, #E56A6A 0%, #CC4B4B 100%) !important;
+  border-color: #B53C3C !important;
+  box-shadow:   0 2px 6px rgba(181, 60, 60, 0.22) !important;
+  transition:   filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.ant-btn-default:not(.ant-btn-dangerous):not(:disabled):not(.ant-btn-disabled) {
+  background:   linear-gradient(180deg, #FFFFFF 0%, #F4F7FA 100%) !important;
+  border-color: #D7DEE7 !important;
+  box-shadow:   0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  transition:   filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.ant-btn-primary:not(:disabled):not(.ant-btn-disabled):not(.login-submit-btn):hover,
+.ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
+  filter:    brightness(1.07);
+  transform: translateY(-1px);
+}
+.ant-btn-primary:not(:disabled):not(.ant-btn-disabled):not(.login-submit-btn):active,
+.ant-btn-default:not(:disabled):not(.ant-btn-disabled):active {
+  filter:    brightness(0.94);
+  transform: translateY(0);
+}
+
+/* Required mark AFTER the label, bold — Spinrise's standard for every Setup modal. */
+.ant-form-item-label > label.ant-form-item-required::before {
+  order: 1;
+  margin-inline-end: 0;
+  margin-inline-start: 2px;
+  font-weight: 700;
+  font-size: 13px;
+  vertical-align: top;
+  line-height: 1;
+}
+
+/* Sidebar functional-area icon chips — same values as Spinrise spinrise-web/src/index.css
+   (.spr-nav-icon-*), applied by shared/lib/menuGroupIcon.tsx. */
+.spr-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.spr-nav-icon .anticon {
+  font-size: 14px !important;
+  color: inherit !important;
+}
+.spinrise-nav .ant-menu-item-selected .spr-nav-icon,
+.spinrise-nav .ant-menu-submenu-selected > .ant-menu-submenu-title .spr-nav-icon {
+  background: transparent !important;
+}
+/* Base colours (also used outside the menu, e.g. dashboard cards). */
+.spr-nav-icon-dashboard    { color: #3B82F6; background-color: #3B82F61A; }
+.spr-nav-icon-masters      { color: #6366F1; background-color: #6366F11A; }
+.spr-nav-icon-transactions { color: #0EA5E9; background-color: #0EA5E91A; }
+.spr-nav-icon-reports      { color: #F97316; background-color: #F973161A; }
+.spr-nav-icon-queries      { color: #06B6D4; background-color: #06B6D41A; }
+.spr-nav-icon-setup        { color: #A855F7; background-color: #A855F71A; }
+.spr-nav-icon-housekeeping { color: #D97706; background-color: #D977061A; }
+.spr-nav-icon-views        { color: #64748B; background-color: #64748B1A; }
+.spr-nav-icon-windows      { color: #64748B; background-color: #64748B1A; }
+
+/* Inside the menu: Spinrise's own selectors, specific enough to beat antd's dark-menu icon colour.
+   A selected item keeps a plain white icon on its blue gradient. */
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-dashboard    { color: #3B82F6; background-color: #3B82F61A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-masters      { color: #6366F1; background-color: #6366F11A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-transactions { color: #0EA5E9; background-color: #0EA5E91A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-reports      { color: #F97316; background-color: #F973161A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-queries      { color: #06B6D4; background-color: #06B6D41A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-setup        { color: #A855F7; background-color: #A855F71A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-housekeeping { color: #D97706; background-color: #D977061A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-views        { color: #64748B; background-color: #64748B1A; }
+.spinrise-nav :is(.ant-menu-item, .ant-menu-submenu-title):not(.ant-menu-item-selected):not(.ant-menu-submenu-selected) .spr-nav-icon-windows      { color: #64748B; background-color: #64748B1A; }
+.spinrise-nav .ant-menu-item-selected .spr-nav-icon { color: #ffffff; }
+
+/* Report sub-type tabs (selected tab), same rule as Spinrise's index.css. */
+.ant-segmented-item-selected .ant-segmented-item-label {
+  background: rgb(24, 95, 165) !important;
+  color: #fff !important;
+}

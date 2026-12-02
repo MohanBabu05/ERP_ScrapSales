@@ -1,0 +1,2 @@
+
+alter table  ig_wparam alter column invnoedit char(1)

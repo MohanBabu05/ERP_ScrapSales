@@ -1,0 +1,84 @@
+Line 44: Class Invg.UserFooter of control UserFooter1 was not a loaded control class.
+Line 78: Class Crystal.CrystalReport of control CR1 was not a loaded control class.
+Line 318: Class MSComctlLib.StatusBar of control stbar was not a loaded control class.
+Line 366: Class TabDlg.SSTab of control SSTabH was not a loaded control class.
+Line 523: Class FPSpreadADO.fpSpread of control Invoicespread was not a loaded control class.
+Line 548: Class MSComctlLib.StatusBar of control StatusBar1 was not a loaded control class.
+Line 595: Class MSMask.MaskEdBox of control MaskEdBox1 was not a loaded control class.
+Line 618: Class MSComCtl2.DTPicker of control DTPicker1 was not a loaded control class.
+Line 631: Class MSMask.MaskEdBox of control MaskEdBox1 was not a loaded control class.
+Line 655: Class MSComCtl2.DTPicker of control DTPicker1 was not a loaded control class.
+Line 668: Class MSDataGridLib.DataGrid of control GrdDatagrid was not a loaded control class.
+Line 50: The property name _ExtentX in UserFooter1 is invalid.
+Line 51: The property name _ExtentY in UserFooter1 is invalid.
+Line 81: The property name _ExtentX in CR1 is invalid.
+Line 82: The property name _ExtentY in CR1 is invalid.
+Line 83: The property name _Version in CR1 is invalid.
+Line 84: The property name PrintFileLinesPerPage in CR1 is invalid.
+Line 325: The property name _ExtentX in stbar is invalid.
+Line 326: The property name _ExtentY in stbar is invalid.
+Line 327: The property name _Version in stbar is invalid.
+Line 355: The property name Panels in stbar is invalid.
+Line 373: The property name _ExtentX in SSTabH is invalid.
+Line 374: The property name _ExtentY in SSTabH is invalid.
+Line 375: The property name _Version in SSTabH is invalid.
+Line 376: The property name Tabs in SSTabH is invalid.
+Line 377: The property name TabsPerRow in SSTabH is invalid.
+Line 378: The property name TabHeight in SSTabH is invalid.
+Line 379: The property name ShowFocusRect in SSTabH is invalid.
+Line 381: The property name TabCaption(0) in SSTabH is invalid.
+Line 382: The property name TabPicture(0) in SSTabH is invalid.
+Line 383: The property name Tab(0).ControlEnabled in SSTabH is invalid.
+Line 384: The property name Tab(0).Control(0) in SSTabH is invalid.
+Line 385: The property name Tab(0).Control(0).Enabled in SSTabH is invalid.
+Line 386: The property name Tab(0).ControlCount in SSTabH is invalid.
+Line 529: The property name _Version in Invoicespread is invalid.
+Line 530: The property name _ExtentX in Invoicespread is invalid.
+Line 531: The property name _ExtentY in Invoicespread is invalid.
+Line 532: The property name _StockProps in Invoicespread is invalid.
+Line 542: The property name MaxCols in Invoicespread is invalid.
+Line 543: The property name MaxRows in Invoicespread is invalid.
+Line 544: The property name SelectBlockOptions in Invoicespread is invalid.
+Line 545: The property name SpreadDesigner in Invoicespread is invalid.
+Line 546: The property name AppearanceStyle in Invoicespread is invalid.
+Line 554: The property name _ExtentX in StatusBar1 is invalid.
+Line 555: The property name _ExtentY in StatusBar1 is invalid.
+Line 556: The property name _Version in StatusBar1 is invalid.
+Line 584: The property name Panels in StatusBar1 is invalid.
+Line 602: The property name _ExtentX in MaskEdBox1 is invalid.
+Line 603: The property name _ExtentY in MaskEdBox1 is invalid.
+Line 604: The property name _Version in MaskEdBox1 is invalid.
+Line 605: The property name MaxLength in MaskEdBox1 is invalid.
+Line 615: The property name Mask in MaskEdBox1 is invalid.
+Line 616: The property name PromptChar in MaskEdBox1 is invalid.
+Line 625: The property name _ExtentX in DTPicker1 is invalid.
+Line 626: The property name _ExtentY in DTPicker1 is invalid.
+Line 627: The property name _Version in DTPicker1 is invalid.
+Line 628: The property name Format in DTPicker1 is invalid.
+Line 629: The property name CurrentDate in DTPicker1 is invalid.
+Line 639: The property name _ExtentX in MaskEdBox1 is invalid.
+Line 640: The property name _ExtentY in MaskEdBox1 is invalid.
+Line 641: The property name _Version in MaskEdBox1 is invalid.
+Line 642: The property name MaxLength in MaskEdBox1 is invalid.
+Line 652: The property name Mask in MaskEdBox1 is invalid.
+Line 653: The property name PromptChar in MaskEdBox1 is invalid.
+Line 662: The property name _ExtentX in DTPicker1 is invalid.
+Line 663: The property name _ExtentY in DTPicker1 is invalid.
+Line 664: The property name _Version in DTPicker1 is invalid.
+Line 665: The property name Format in DTPicker1 is invalid.
+Line 666: The property name CurrentDate in DTPicker1 is invalid.
+Line 674: The property name _ExtentX in GrdDatagrid is invalid.
+Line 675: The property name _ExtentY in GrdDatagrid is invalid.
+Line 676: The property name _Version in GrdDatagrid is invalid.
+Line 677: The property name AllowUpdate in GrdDatagrid is invalid.
+Line 678: The property name AllowArrows in GrdDatagrid is invalid.
+Line 679: The property name HeadLines in GrdDatagrid is invalid.
+Line 680: The property name RowHeight in GrdDatagrid is invalid.
+Line 681: The property name TabAction in GrdDatagrid is invalid.
+Line 682: The property name WrapCellPointer in GrdDatagrid is invalid.
+Line 691: The property name HeadFont in GrdDatagrid is invalid.
+Line 701: The property name ColumnCount in GrdDatagrid is invalid.
+Line 714: The property name Column00 in GrdDatagrid is invalid.
+Line 727: The property name Column01 in GrdDatagrid is invalid.
+Line 728: The property name SplitCount in GrdDatagrid is invalid.
+Line 734: The property name Split0 in GrdDatagrid is invalid.
